@@ -6,7 +6,7 @@
 
 ### Android 8 trở lên
 
-**Bản thử APK debug 0.2.2** đã được cài và gõ thử trên Samsung chạy Android 17. Tệp `MeoKeys-android-hieu-nang.apk` đã sẵn sàng trên máy build. Đường dẫn tải dành cho người có quyền truy cập repo riêng sẽ được thêm sau khi tệp được tải lên GitHub Releases.
+**Bản thử APK debug 0.2.2** đã được cài và gõ thử trên Samsung chạy Android 17. Tệp `MeoKeys-android-hieu-nang.apk` đã sẵn sàng trên máy build. Bản tải công khai dự kiến ở repo phát hành riêng `koryudev/meo-keys-releases`. Mã nguồn ứng dụng dành cho repo riêng tư.
 
 1. Mở APK trên điện thoại. Nếu Android hỏi, cho phép **Cài ứng dụng không rõ nguồn gốc** cho trình duyệt hoặc trình quản lý tệp đang mở APK. Có thể tắt lại quyền đó sau khi cài xong.
 2. Mở **Mèo Keys** → **1. Bật Mèo Keys**, bật bàn phím trong Cài đặt và xác nhận thông báo hệ thống.

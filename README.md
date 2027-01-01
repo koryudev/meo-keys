@@ -12,7 +12,7 @@ A Vietnamese and English system keyboard with a little cat that reaches out and 
 
 ### Android 8 and up
 
-**Android 0.2.2 is ready as a debug APK.** It was installed and tested on a Samsung phone running Android 17. The APK is currently on the build Mac. A GitHub download link will appear here once the build is uploaded to the private repository. Access to private releases requires an account with repository access.
+**Android 0.2.2 is ready as a debug APK.** It was installed and tested on a Samsung phone running Android 17. The APK is currently on the build Mac. Public downloads will be hosted separately in `koryudev/meo-keys-releases`. The application source is intended for a private repository.
 
 If you already have `MeoKeys-android-hieu-nang.apk`:
 
