@@ -1,0 +1,152 @@
+:root {
+  color-scheme: light;
+  --paper: #fff8f8;
+  --ink: #20212b;
+  --quiet: #614c59;
+  --rose: #a33960;
+  --panel: #e0e1e8;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  min-height: 100svh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(20px, 5vw, 74px);
+  background: radial-gradient(ellipse at 74% 52%, #f8e3eb 0%, transparent 53%), var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+main {
+  width: min(100%, 970px);
+  display: grid;
+  grid-template-columns: 1fr minmax(360px, 490px);
+  align-items: center;
+  gap: clamp(38px, 8vw, 105px);
+}
+.mark { display: block; border-radius: 18px; margin-bottom: 23px; }
+h1 {
+  margin: 0;
+  font-size: clamp(62px, 9vw, 118px);
+  line-height: .88;
+  letter-spacing: -.075em;
+  font-weight: 800;
+}
+h1 span { color: var(--rose); }
+.description {
+  max-width: 315px;
+  margin: 24px 0;
+  color: var(--quiet);
+  font-size: 18px;
+  line-height: 1.55;
+}
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: inherit; cursor: pointer; }
+.actions button {
+  min-height: 43px;
+  padding: 0 15px;
+  border-radius: 11px;
+  border: 0;
+  background: #f5e0e8;
+  color: #5f2940;
+  font-size: 14px;
+  font-weight: 650;
+}
+.actions #run { background: var(--rose); color: #fff; }
+.actions #run span { margin-left: 8px; }
+.privacy { margin: 17px 0 0; color: var(--quiet); font-size: 13px; line-height: 1.5; }
+.device {
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid #fff;
+  border-radius: 27px;
+  background: #fff;
+  box-shadow: 0 24px 72px #582b4b1f, 0 1px 5px #582b4b15;
+}
+.sample { padding: 13px 15px 5px; }
+.sample label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 710; }
+textarea {
+  display: block;
+  width: 100%;
+  height: 79px;
+  border-radius: 12px;
+  border: 1px solid #eee2e9;
+  background: #fffafa;
+  padding: 11px 12px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  resize: none;
+}
+textarea::placeholder { color: #7b6473; }
+#keyboard {
+  position: relative;
+  border-radius: 17px;
+  padding: 0 5px 8px;
+  background: var(--panel);
+  container-type: inline-size;
+  touch-action: manipulation;
+  user-select: none;
+}
+#keyboard header {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  height: 44px;
+  padding: 0 11px;
+  font: 650 10px ui-monospace, monospace;
+  letter-spacing: .1em;
+  color: #523647;
+}
+#keyboard header span:first-of-type, .tip span { color: #9d5577; }
+.row {
+  display: grid;
+  grid-auto-flow: column;
+}
+.row:nth-child(2) { margin-inline: 2.2%; }
+.key {
+  --cap: #fff;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  height: 58px;
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+  background: transparent;
+  font-size: 21px;
+  line-height: 1;
+  -webkit-tap-highlight-color: transparent;
+}
+.key::before {
+  content: "";
+  position: absolute;
+  inset: 3px 2px;
+  z-index: -1;
+  border-radius: 8px;
+  background: var(--cap);
+  box-shadow: 0 1px 0 #898992;
+  transition: background-color .10s;
+}
+.key.fn { --cap: #c9cbd5; font-weight: 550; }
+.key.lang { --cap: #f5d6e2; }
+.key.enter { --cap: var(--rose); color: white; font-weight: 650; }
+.key.small { font-size: clamp(10px, 3.2cqi, 14px); }
+.key:active, .key.hit, .key[aria-pressed="true"] { --cap: #f5a8c3; color: var(--ink); }
+.key:focus-visible, .actions button:focus-visible, textarea:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+#cat { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tip { margin: 12px 0 4px; text-align: center; color: var(--quiet); font-size: 12px; }
+.tip span { padding-inline: 5px; }
+@media (max-width: 720px) {
+  body { display: block; padding: 22px 14px; }
+  main { display: block; margin: auto; max-width: 475px; }
+  .intro { padding: 0 6px 21px; }
+  .mark { display: inline-block; vertical-align: bottom; width: 42px; height: 42px; margin: 0 8px 0 0; border-radius: 13px; }
+  .desktop-break { display: none; }
+  h1 { display: inline; font-size: 47px; }
+  .description { margin: 12px 0; font-size: 15px; }
+  .privacy { margin-top: 10px; }
+  .device { padding: 7px; border-radius: 22px; }
+  .key { height: 53px; font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .key::before { transition: none; } }

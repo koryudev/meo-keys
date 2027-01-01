@@ -1,0 +1,484 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		071A1FB7B549C1E3D6F5AA17 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2D5FC5D7F9882D53AC1C9DDC /* Assets.xcassets */; };
+		0728C9C6CFD2C81C27958DC8 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D68E6016B7752CBD01830106 /* Foundation.framework */; };
+		21F9AFC8E911E56FF3FC2E03 /* Telex.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8A07DE1C297F5DDE4FC92A7 /* Telex.swift */; };
+		492652043B662FEFB38EF6E5 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D68E6016B7752CBD01830106 /* Foundation.framework */; };
+		5D16D8C186D5B496924A2CAD /* MeoKeysKeyboard.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = C4BABCA2D9D043ADDB65B566 /* MeoKeysKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		82A8DAE7E6A9784B2072D7E4 /* MeoKeysApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7461445B527E789700A74D02 /* MeoKeysApp.swift */; };
+		A08708BB040C1B06C0878CE4 /* CatOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66007FBFB8FDE543C7F0E724 /* CatOverlay.swift */; };
+		FBBE273AE903387A47A92CEB /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 087D1F49B537F72C04E2DC36 /* KeyboardViewController.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		9D8A252500CB81711A0D630A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 44C214A7104D274C4DA93F61 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F01E2CDC71ED8FF304689A7E;
+			remoteInfo = MeoKeysKeyboard;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A4564A49F9B4703419C86420 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5D16D8C186D5B496924A2CAD /* MeoKeysKeyboard.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		087D1F49B537F72C04E2DC36 /* KeyboardViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
+		168506066ED6DAA30854CC4D /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		27DDB1F72F45BCB5874E2228 /* MeoKeys.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MeoKeys.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2D5FC5D7F9882D53AC1C9DDC /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		66007FBFB8FDE543C7F0E724 /* CatOverlay.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CatOverlay.swift; sourceTree = "<group>"; };
+		7461445B527E789700A74D02 /* MeoKeysApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MeoKeysApp.swift; sourceTree = "<group>"; };
+		A8A07DE1C297F5DDE4FC92A7 /* Telex.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Telex.swift; sourceTree = "<group>"; };
+		C4BABCA2D9D043ADDB65B566 /* MeoKeysKeyboard.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MeoKeysKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		D68E6016B7752CBD01830106 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		F1C96049DFF297C7C980DEAB /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		45493238C7F60514A90AA9C1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0728C9C6CFD2C81C27958DC8 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		95D7FEE06BE5A7FFF562CAA1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				492652043B662FEFB38EF6E5 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1FAEE74753E024AE90F484B5 /* Keyboard */ = {
+			isa = PBXGroup;
+			children = (
+				168506066ED6DAA30854CC4D /* Info.plist */,
+				087D1F49B537F72C04E2DC36 /* KeyboardViewController.swift */,
+				66007FBFB8FDE543C7F0E724 /* CatOverlay.swift */,
+				A8A07DE1C297F5DDE4FC92A7 /* Telex.swift */,
+			);
+			name = Keyboard;
+			path = Keyboard;
+			sourceTree = "<group>";
+		};
+		A13341F4A8F089D6465D5AAA /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				F6624F956E62F6A44D6A80E3 /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		BC49B880C39D8C4EB15F1015 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				F1C96049DFF297C7C980DEAB /* Info.plist */,
+				7461445B527E789700A74D02 /* MeoKeysApp.swift */,
+				2D5FC5D7F9882D53AC1C9DDC /* Assets.xcassets */,
+			);
+			name = App;
+			path = App;
+			sourceTree = "<group>";
+		};
+		E37C67430D129A05E29FAA62 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				27DDB1F72F45BCB5874E2228 /* MeoKeys.app */,
+				C4BABCA2D9D043ADDB65B566 /* MeoKeysKeyboard.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		EBEB3200E967E908A4A61EE5 = {
+			isa = PBXGroup;
+			children = (
+				E37C67430D129A05E29FAA62 /* Products */,
+				A13341F4A8F089D6465D5AAA /* Frameworks */,
+				BC49B880C39D8C4EB15F1015 /* App */,
+				1FAEE74753E024AE90F484B5 /* Keyboard */,
+			);
+			sourceTree = "<group>";
+		};
+		F6624F956E62F6A44D6A80E3 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				D68E6016B7752CBD01830106 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		96FAF25E57DA36B157762D60 /* MeoKeys */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CB8EA2DDD4085FFEFE17696C /* Build configuration list for PBXNativeTarget "MeoKeys" */;
+			buildPhases = (
+				E1E4DBAEEE5D267FFA10A270 /* Sources */,
+				45493238C7F60514A90AA9C1 /* Frameworks */,
+				90A266AE5F2A4673E2A759A4 /* Resources */,
+				A4564A49F9B4703419C86420 /* Embed App Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				ED3D81FEAEAC2D1B9977CBEE /* PBXTargetDependency */,
+			);
+			name = MeoKeys;
+			productName = MeoKeys;
+			productReference = 27DDB1F72F45BCB5874E2228 /* MeoKeys.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F01E2CDC71ED8FF304689A7E /* MeoKeysKeyboard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DA05207416E61C483461A1F3 /* Build configuration list for PBXNativeTarget "MeoKeysKeyboard" */;
+			buildPhases = (
+				FCF6D9A3A0E699CDD9F9B415 /* Sources */,
+				95D7FEE06BE5A7FFF562CAA1 /* Frameworks */,
+				EED6294E092FAF312BAB04F6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MeoKeysKeyboard;
+			productName = MeoKeysKeyboard;
+			productReference = C4BABCA2D9D043ADDB65B566 /* MeoKeysKeyboard.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		44C214A7104D274C4DA93F61 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = F01D3D0D51D11C304864E9B3 /* Build configuration list for PBXProject "MeoKeys" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = vi;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				vi,
+				en,
+				Base,
+			);
+			mainGroup = EBEB3200E967E908A4A61EE5;
+			minimizedProjectReferenceProxies = 0;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = E37C67430D129A05E29FAA62 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				96FAF25E57DA36B157762D60 /* MeoKeys */,
+				F01E2CDC71ED8FF304689A7E /* MeoKeysKeyboard */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		90A266AE5F2A4673E2A759A4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				071A1FB7B549C1E3D6F5AA17 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EED6294E092FAF312BAB04F6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		E1E4DBAEEE5D267FFA10A270 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				82A8DAE7E6A9784B2072D7E4 /* MeoKeysApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FCF6D9A3A0E699CDD9F9B415 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FBBE273AE903387A47A92CEB /* KeyboardViewController.swift in Sources */,
+				A08708BB040C1B06C0878CE4 /* CatOverlay.swift in Sources */,
+				21F9AFC8E911E56FF3FC2E03 /* Telex.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		ED3D81FEAEAC2D1B9977CBEE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = MeoKeysKeyboard;
+			target = F01E2CDC71ED8FF304689A7E /* MeoKeysKeyboard */;
+			targetProxy = 9D8A252500CB81711A0D630A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0641B017AFD042C3B62EE28E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 4;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.2.2;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.koryu.meokeys;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		62848E002EA2682093B9BA3A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 4;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.2.2;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.koryu.meokeys;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		7607217CA3B6DC1DA1D81E5C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 4;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Keyboard/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 0.2.2;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.koryu.meokeys.keyboard;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		CAA28BFA4E743F6FA7C99AB2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 4;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Keyboard/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 0.2.2;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.koryu.meokeys.keyboard;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		D6AF62BA842B391E7E9FFF9A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		DA6280864568C9D728D29335 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		CB8EA2DDD4085FFEFE17696C /* Build configuration list for PBXNativeTarget "MeoKeys" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				62848E002EA2682093B9BA3A /* Release */,
+				0641B017AFD042C3B62EE28E /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DA05207416E61C483461A1F3 /* Build configuration list for PBXNativeTarget "MeoKeysKeyboard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7607217CA3B6DC1DA1D81E5C /* Release */,
+				CAA28BFA4E743F6FA7C99AB2 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F01D3D0D51D11C304864E9B3 /* Build configuration list for PBXProject "MeoKeys" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DA6280864568C9D728D29335 /* Debug */,
+				D6AF62BA842B391E7E9FFF9A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 44C214A7104D274C4DA93F61 /* Project object */;
+}

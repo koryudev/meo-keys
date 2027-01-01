@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8f8">
+  <title>Mèo Keys</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="telex.js" defer></script>
+  <script src="keyboard.js" defer></script>
+</head>
+<body>
+  <main>
+    <section class="intro" aria-labelledby="meo-heading">
+      <img class="mark" src="../ios/App/Assets.xcassets/CatMark.imageset/cat.png" width="58" height="58" alt="">
+      <h1 id="meo-heading">Mèo<br class="desktop-break"> Keys<span>.</span></h1>
+      <p class="description">Bàn phím mèo cho tiếng Việt và tiếng Anh. Chạm phím nào, mèo với chân tới phím đó.</p>
+      <div class="actions">
+        <button type="button" id="run">Xem mèo gõ thử <span aria-hidden="true">→</span></button>
+        <button type="button" id="clear">Xoá bản thử</button>
+      </div>
+      <p class="privacy">Bản thử chạy ngay trong trang và xử lý trên thiết bị.</p>
+    </section>
+    <section class="device" aria-label="Bàn phím tương tác">
+      <div class="sample">
+        <label for="sample">Gõ thử</label>
+        <textarea id="sample" placeholder="Ví dụ: Chaof banj" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" inputmode="none"></textarea>
+      </div>
+      <div id="keyboard">
+        <header>MÈO KEYS <span>·</span> <span id="language-name">TELEX</span></header>
+        <div id="keys"></div>
+        <canvas id="cat" aria-hidden="true"></canvas>
+      </div>
+      <p class="tip">VI gõ Telex <span>·</span> EN gõ tiếng Anh <span>·</span> Giữ ⌫ để xóa</p>
+    </section>
+  </main>
+</body>
+</html>

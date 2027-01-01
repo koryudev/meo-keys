@@ -1,0 +1,18 @@
+plugins {
+    id 'com.android.application' version '9.1.1'
+}
+android {
+    namespace 'dev.koryu.meokeys'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'dev.koryu.meokeys'
+        minSdk 26
+        targetSdk 36
+        versionCode 4
+        versionName '0.2.2'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

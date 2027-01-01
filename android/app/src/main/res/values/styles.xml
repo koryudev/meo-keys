@@ -1,0 +1,16 @@
+<resources>
+    <string name="input_name">Mèo Keys · Việt / Anh</string>
+    <string name="toolbar_telex">MÈO KEYS  ·  TELEX</string>
+    <string name="toolbar_english">MÈO KEYS  ·  ENGLISH</string>
+    <string name="mascot_cycle">%1$s ↻</string>
+    <string name="mascot_accessibility">Đổi linh vật. Hiện tại là %1$s</string>
+    <style name="BaseAppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#A33960</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">#FFF7F8</item>
+        <item name="android:navigationBarColor">#20212B</item>
+        <item name="android:windowBackground">#FFF7F8</item>
+    </style>
+    <style name="AppTheme" parent="BaseAppTheme" />
+</resources>
