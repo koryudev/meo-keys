@@ -1,6 +1,5 @@
 package dev.koryu.meokeys;
 
-import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -136,10 +135,11 @@ final class KeyboardView extends FrameLayout {
         repeatingKey = null;
     }
 
-    void setPowerSaving(boolean value) {
-        if (mascotOverlay.powerSaving == value) return;
-        mascotOverlay.powerSaving = value;
-        if (value) mascotOverlay.clear();
+    void setMotionSettings(boolean powerSaving, boolean motionEnabled) {
+        mascotOverlay.powerSaving = powerSaving;
+        if (mascotOverlay.motionEnabled == motionEnabled) return;
+        mascotOverlay.motionEnabled = motionEnabled;
+        if (!motionEnabled) mascotOverlay.clear();
     }
 
     void suspend() {
@@ -387,6 +387,8 @@ final class KeyboardView extends FrameLayout {
     }
 
     private final class MascotOverlay extends View {
+        private static final int CONTACT_MS = 42;
+        private static final int RETRACT_MS = 124;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
         private final PointF[] targets = {new PointF(), new PointF()};
@@ -400,6 +402,7 @@ final class KeyboardView extends FrameLayout {
         private int lastPaw = 1;
         private boolean framePending;
         private boolean powerSaving;
+        private boolean motionEnabled = true;
         private final Runnable frame = () -> {
             framePending = false;
             if (isShown()) invalidate();
@@ -422,15 +425,12 @@ final class KeyboardView extends FrameLayout {
         private void requestFrame(long now) {
             if (framePending || !isShown()) return;
             framePending = true;
-            long interval = now - lastHit < 240 ? 17 : 34;
+            long interval = powerSaving || now - lastHit >= 240 ? 34 : 17;
             postDelayed(frame, Math.max(0, lastFrame + interval - now));
         }
 
         void hit(float x, float y) {
-            if (powerSaving || !ValueAnimator.areAnimatorsEnabled()) {
-                if (lastHit >= 0) clear();
-                return;
-            }
+            if (!motionEnabled) return;
             long now = SystemClock.uptimeMillis();
             float center = getWidth() * .79f;
             int preferred = x < center ? 0 : 1;
@@ -494,7 +494,7 @@ final class KeyboardView extends FrameLayout {
                 float sx = x + dp(paw == 0 ? -8 : 8), sy = y + dp(8);
                 long age = now - starts[paw];
                 float phase = age < travel[paw] ? age / (float) travel[paw]
-                        : Math.max(0, 1 - Math.max(0, age - travel[paw] - 22) / 124f);
+                        : Math.max(0, 1 - Math.max(0, age - travel[paw] - CONTACT_MS) / (float) RETRACT_MS);
                 float reach = (float) Math.sin(Math.PI * .5 * phase);
                 float endX = sx + (targets[paw].x - sx) * reach;
                 float endY = sy + dp(17) + (targets[paw].y - sy - dp(17)) * reach;

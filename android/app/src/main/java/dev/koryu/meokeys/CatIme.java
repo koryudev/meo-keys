@@ -4,10 +4,14 @@ import android.content.Context;
 import android.content.BroadcastReceiver;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.database.ContentObserver;
 import android.icu.text.BreakIterator;
 import android.inputmethodservice.InputMethodService;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PowerManager;
+import android.provider.Settings;
 import android.text.InputType;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
@@ -17,9 +21,12 @@ import android.view.inputmethod.SurroundingText;
 
 public final class CatIme extends InputMethodService {
     private KeyboardView keyboard;
-    private boolean listeningForPowerChanges;
+    private boolean listeningForMotionChanges;
     private final BroadcastReceiver powerChanges = new BroadcastReceiver() {
-        @Override public void onReceive(Context context, Intent intent) { refreshPowerMode(); }
+        @Override public void onReceive(Context context, Intent intent) { refreshMotionSettings(); }
+    };
+    private final ContentObserver animationScale = new ContentObserver(new Handler(Looper.getMainLooper())) {
+        @Override public void onChange(boolean selfChange) { refreshMotionSettings(); }
     };
 
     @Override public View onCreateInputView() {
@@ -36,7 +43,7 @@ public final class CatIme extends InputMethodService {
             keyboard.reset(label(info), type == InputType.TYPE_CLASS_NUMBER || type == InputType.TYPE_CLASS_PHONE
                     || type == InputType.TYPE_CLASS_DATETIME);
         }
-        startPowerUpdates();
+        startMotionUpdates();
     }
 
     @Override public void onFinishInputView(boolean finishingInput) {
@@ -46,7 +53,7 @@ public final class CatIme extends InputMethodService {
 
     @Override public void onWindowShown() {
         super.onWindowShown();
-        startPowerUpdates();
+        startMotionUpdates();
     }
 
     @Override public void onWindowHidden() {
@@ -59,24 +66,32 @@ public final class CatIme extends InputMethodService {
         super.onDestroy();
     }
 
-    private void startPowerUpdates() {
-        if (!listeningForPowerChanges) {
+    private void startMotionUpdates() {
+        if (!listeningForMotionChanges) {
             IntentFilter filter = new IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED);
             if (Build.VERSION.SDK_INT >= 33) registerReceiver(powerChanges, filter, Context.RECEIVER_NOT_EXPORTED);
             else registerReceiver(powerChanges, filter);
-            listeningForPowerChanges = true;
+            getContentResolver().registerContentObserver(
+                    Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE), false, animationScale);
+            listeningForMotionChanges = true;
         }
-        refreshPowerMode();
+        refreshMotionSettings();
     }
 
-    private void refreshPowerMode() {
-        if (keyboard != null) keyboard.setPowerSaving(getSystemService(PowerManager.class).isPowerSaveMode());
+    private void refreshMotionSettings() {
+        if (keyboard == null) return;
+        boolean powerSaving = getSystemService(PowerManager.class).isPowerSaveMode();
+        // The framework animator can report disabled in Battery Saver even if the user left motion enabled.
+        boolean motionEnabled = Settings.Global.getFloat(
+                getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0;
+        keyboard.setMotionSettings(powerSaving, motionEnabled);
     }
 
     private void suspendKeyboard() {
-        if (listeningForPowerChanges) {
+        if (listeningForMotionChanges) {
             unregisterReceiver(powerChanges);
-            listeningForPowerChanges = false;
+            getContentResolver().unregisterContentObserver(animationScale);
+            listeningForMotionChanges = false;
         }
         if (keyboard != null) keyboard.suspend();
     }

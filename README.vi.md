@@ -6,14 +6,14 @@
 
 ### Android 8 trở lên
 
-**Bản thử APK debug 0.2.2** đã được cài và gõ thử trên Samsung chạy Android 17. Tệp `MeoKeys-android-hieu-nang.apk` đã sẵn sàng trên máy build. Bản tải công khai dự kiến ở repo phát hành riêng `koryudev/meo-keys-releases`. Mã nguồn ứng dụng dành cho repo riêng tư.
+**Bản thử APK debug 0.2.3** đã được cài và gõ thử trên Samsung chạy Android 17. Tay mèo vươn tới phím khi bật Tiết kiệm pin. Tệp `MeoKeys-android-0.2.3-debug.apk` đã sẵn sàng trên máy build. Bản tải công khai dự kiến ở repo phát hành riêng `koryudev/meo-keys-releases`. Mã nguồn ứng dụng dành cho repo riêng tư.
 
 1. Mở APK trên điện thoại. Nếu Android hỏi, cho phép **Cài ứng dụng không rõ nguồn gốc** cho trình duyệt hoặc trình quản lý tệp đang mở APK. Có thể tắt lại quyền đó sau khi cài xong.
 2. Mở **Mèo Keys** → **1. Bật Mèo Keys**, bật bàn phím trong Cài đặt và xác nhận thông báo hệ thống.
 3. Quay lại ứng dụng → **2. Chọn Mèo Keys** → **Mèo Keys**. Mở ô **Gõ thử**, chọn **VI** rồi nhập `Chaof banj`, kết quả là **Chào bạn**. Phím **◎** mở bộ chọn bàn phím hệ thống.
 4. Để cập nhật tại chỗ, cài APK mới ký bằng cùng chứng thư. Nếu Android báo chữ ký không khớp, dừng cài và dùng bản cập nhật từ đúng nguồn. Để tắt, chọn bàn phím khác rồi tắt **Mèo Keys** ở danh sách bàn phím. Để gỡ, vào **Cài đặt → Ứng dụng → Mèo Keys → Gỡ cài đặt**.
 
-SHA‑256 của APK 0.2.2 là `3720fac05a7e39987549e6e3f9d4fbf9a5da9dbef69ff2a9469c4035f8032c6a`.
+SHA‑256 của APK 0.2.3 là `7d26c7d5aa7a04dd5ee008e2ca16d6510a4b9e482348a23693dabc61c5cdefbf`.
 
 ### iOS 16 trở lên
 
@@ -59,3 +59,4 @@ Telex chỉ dùng ngữ cảnh ngắn quanh con trỏ trong ô nhập hiện t�
 - `tests/demo-check.cjs` dùng Playwright Core và Chrome/Chromium để kiểm tra thao tác chạm, hoạt ảnh và gõ nhanh. Cài `playwright-core` trong một thư mục kiểm thử và truyền đường dẫn `node_modules` qua `NODE_PATH` nếu cần. Đặt `MEO_CHROME` trỏ tới Chrome/Chromium hoặc dùng Chromium đã cài qua Playwright.
 - Xem [báo cáo xác thực](artifacts/KIEM-THU.md) để biết môi trường, bằng chứng và giới hạn xác thực từng nền tảng.
 - Xem [số đo hiệu năng trên Samsung](artifacts/HIEU-NANG.md) để biết chi phí CPU của Telex và số khung hình của bàn phím khi để yên.
+- Xem [kiểm thử tay mèo trên Samsung 0.2.3](artifacts/SAMSUNG-TAY-MEO.md) để biết hoạt ảnh khi bật Tiết kiệm pin.

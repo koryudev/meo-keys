@@ -12,9 +12,9 @@ A Vietnamese and English system keyboard with a little cat that reaches out and 
 
 ### Android 8 and up
 
-**Android 0.2.2 is ready as a debug APK.** It was installed and tested on a Samsung phone running Android 17. The APK is currently on the build Mac. Public downloads will be hosted separately in `koryudev/meo-keys-releases`. The application source is intended for a private repository.
+**Android 0.2.3 is ready as a debug APK.** It was installed and tested on a Samsung phone running Android 17. This update restores the cat’s reach while Battery Saver is on. The APK is currently on the build Mac. Public downloads will be hosted separately in `koryudev/meo-keys-releases`. The application source is intended for a private repository.
 
-If you already have `MeoKeys-android-hieu-nang.apk`:
+If you already have `MeoKeys-android-0.2.3-debug.apk`:
 
 1. Open the APK on your phone. If Android asks, allow installs from the browser or file manager opening it. You can turn that permission off after installing.
 2. Open **Mèo Keys** and tap **1. Bật Mèo Keys** to enable the keyboard in system settings. Review and confirm the Android prompt.
@@ -23,7 +23,7 @@ If you already have `MeoKeys-android-hieu-nang.apk`:
 
 Updates need the same signing certificate as the installed APK. If Android reports a signature mismatch, stop and get the update from the original source.
 
-APK SHA-256: `3720fac05a7e39987549e6e3f9d4fbf9a5da9dbef69ff2a9469c4035f8032c6a`
+APK SHA-256: `7d26c7d5aa7a04dd5ee008e2ca16d6510a4b9e482348a23693dabc61c5cdefbf`
 
 ### iOS 16 and up
 
@@ -41,7 +41,7 @@ APK SHA-256: `3720fac05a7e39987549e6e3f9d4fbf9a5da9dbef69ff2a9469c4035f8032c6a`
 
 Telex runs on the device. Mèo Keys uses a short section of text around the cursor to apply accents and keeps no typing history. Android requests no Internet permission, and the iOS extension does not request Full Access.
 
-The mascot stops rendering after the typing effect ends. Android and iOS use a static mascot in their system power-saving modes. [Samsung frame and CPU measurements (Vietnamese)](artifacts/HIEU-NANG.md)
+The mascot stops rendering after the typing effect ends. On Android, Battery Saver lowers the frame rate while the mascot reaches. If system animations are off, the mascot stays still. iOS uses a static mascot in Low Power Mode. [Samsung measurements](artifacts/HIEU-NANG.md) · [0.2.3 Samsung verification](artifacts/SAMSUNG-TAY-MEO.md)
 
 ## Build Android
 
