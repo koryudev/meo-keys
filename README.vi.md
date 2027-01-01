@@ -6,7 +6,9 @@
 
 ### Android 8 trở lên
 
-**Bản thử APK debug 0.2.3** đã được cài và gõ thử trên Samsung chạy Android 17. Tay mèo vươn tới phím khi bật Tiết kiệm pin. Tệp `MeoKeys-android-0.2.3-debug.apk` đã sẵn sàng trên máy build. Bản tải công khai dự kiến ở repo phát hành riêng `koryudev/meo-keys-releases`. Mã nguồn ứng dụng dành cho repo riêng tư.
+**[Tải APK debug 0.2.3](https://github.com/koryudev/meo-keys-releases/releases/download/v0.2.3/MeoKeys-android-0.2.3-debug.apk)** · [Ghi chú phiên bản](https://github.com/koryudev/meo-keys-releases/releases/tag/v0.2.3)
+
+Bản thử đã được cài và gõ thử trên Samsung chạy Android 17. Tay mèo vươn tới phím khi bật Tiết kiệm pin. Bản tải công khai không yêu cầu đăng nhập. Repo mã nguồn vẫn riêng tư.
 
 1. Mở APK trên điện thoại. Nếu Android hỏi, cho phép **Cài ứng dụng không rõ nguồn gốc** cho trình duyệt hoặc trình quản lý tệp đang mở APK. Có thể tắt lại quyền đó sau khi cài xong.
 2. Mở **Mèo Keys** → **1. Bật Mèo Keys**, bật bàn phím trong Cài đặt và xác nhận thông báo hệ thống.

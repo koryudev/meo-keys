@@ -12,9 +12,9 @@ A Vietnamese and English system keyboard with a little cat that reaches out and 
 
 ### Android 8 and up
 
-**Android 0.2.3 is ready as a debug APK.** It was installed and tested on a Samsung phone running Android 17. This update restores the cat’s reach while Battery Saver is on. The APK is currently on the build Mac. Public downloads will be hosted separately in `koryudev/meo-keys-releases`. The application source is intended for a private repository.
+**[Download the Android 0.2.3 debug APK](https://github.com/koryudev/meo-keys-releases/releases/download/v0.2.3/MeoKeys-android-0.2.3-debug.apk)** · [Release notes](https://github.com/koryudev/meo-keys-releases/releases/tag/v0.2.3)
 
-If you already have `MeoKeys-android-0.2.3-debug.apk`:
+This preview was tested on a Samsung phone running Android 17. It restores the cat’s reach while Battery Saver is on. The APK can be downloaded without signing in. Application source access is private.
 
 1. Open the APK on your phone. If Android asks, allow installs from the browser or file manager opening it. You can turn that permission off after installing.
 2. Open **Mèo Keys** and tap **1. Bật Mèo Keys** to enable the keyboard in system settings. Review and confirm the Android prompt.

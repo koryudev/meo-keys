@@ -18,4 +18,4 @@ Bản 0.2.3 phân biệt hai trạng thái. Khi Tiết kiệm pin bật, tay v�
 - APK debug 0.2.3 được dùng trong lệnh cài đã xác minh chữ ký. SHA-256 chứng thư ký trùng bản 0.2.2, `c8b70293bf201402e67c5ee7fdf12a268c43dfdd9962e0134b8e91341479333b`.
 - SHA-256 APK `7d26c7d5aa7a04dd5ee008e2ca16d6510a4b9e482348a23693dabc61c5cdefbf`.
 - Video local: `artifacts/samsung-tay-meo-truoc.mp4` và `artifacts/samsung-tay-meo-sau.mp4`. Gói APK, checksum và ghi chú local: `.local/release-payload/v0.2.3/`.
-- Đích nguồn riêng tư là `koryudev/meo-keys`. Đích tải công khai là Release `v0.2.3` của `koryudev/meo-keys-releases`. Chưa xuất bản vì GitHub CLI chưa xác thực `koryudev`; URL tải chưa hoạt động.
+- Mã nguồn ở repo riêng tư `koryudev/meo-keys`. [GitHub Release công khai v0.2.3](https://github.com/koryudev/meo-keys-releases/releases/tag/v0.2.3) đã phát hành dưới dạng bản thử. [APK tải công khai](https://github.com/koryudev/meo-keys-releases/releases/download/v0.2.3/MeoKeys-android-0.2.3-debug.apk) đã được tải lại không đăng nhập và đối chiếu SHA-256.
