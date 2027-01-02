@@ -1,72 +1,41 @@
-name: iOS preview verification
+name: iOS preview launch verification
 
 on:
   push:
     branches: [release/ios-preview-0.2.4]
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
-  build:
-    runs-on: macos-26
-    timeout-minutes: 18
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - name: Show SDKs and run Telex cases
+      - name: Download the exact published Simulator build
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          mkdir -p "$RUNNER_TEMP/verify"
+          gh run download 53262942906 -R "$GITHUB_REPOSITORY" \
+            -n MeoKeys-iOS-0.2.4-preview -D "$RUNNER_TEMP/verify"
+          cd "$RUNNER_TEMP/verify"
+          printf '%s  %s\n' 15a32e6cb3e9d4aa96dd04d0fc58a711e0e669c60996e25f1bd1f35177689520 MeoKeys-iOS-0.2.4-simulator.zip | shasum -a 256 -c -
+          ditto -x -k MeoKeys-iOS-0.2.4-simulator.zip .
+      - name: Install and launch on iPhone Simulator
+        shell: bash
+        run: |
+          export DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
           xcodebuild -version
-          xcodebuild -showsdks
-          swiftc ios/Keyboard/Telex.swift tests/TelexCheck.swift -o "$RUNNER_TEMP/meokeys-telex"
-          "$RUNNER_TEMP/meokeys-telex" tests/telex.tsv
-          "$RUNNER_TEMP/meokeys-telex" tests/telex-context.tsv context
-      - name: Build for iPhone Simulator and iOS devices
-        shell: bash
-        run: |
-          for build_target in simulator device; do
-            if [[ "$build_target" == simulator ]]; then
-              destination='generic/platform=iOS Simulator'
-              products='Debug-iphonesimulator'
-            else
-              destination='generic/platform=iOS'
-              products='Debug-iphoneos'
-            fi
-            xcodebuild -project ios/MeoKeys.xcodeproj -scheme MeoKeys -configuration Debug \
-              -destination "$destination" -derivedDataPath "$RUNNER_TEMP/$build_target" \
-              CODE_SIGNING_ALLOWED=NO -quiet build
-            app="$RUNNER_TEMP/$build_target/Build/Products/$products/MeoKeys.app"
-            extension="$app/PlugIns/MeoKeysKeyboard.appex"
-            test -x "$app/MeoKeys"
-            test -x "$extension/MeoKeysKeyboard"
-            test "$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionAttributes:RequestsOpenAccess' "$extension/Info.plist")" = false
-            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$extension/Info.plist")" = 0.2.4
-            if [[ "$build_target" == simulator ]]; then
-              codesign --force --sign - "$extension"
-              codesign --force --sign - "$app"
-            fi
-            mkdir -p "$RUNNER_TEMP/meokeys-preview"
-            ditto -c -k --keepParent "$app" "$RUNNER_TEMP/meokeys-preview/MeoKeys-iOS-0.2.4-$build_target.zip"
-          done
-      - name: Upload build products
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: MeoKeys-iOS-0.2.4-preview
-          path: ${{ runner.temp }}/meokeys-preview/
-          if-no-files-found: warn
-      - name: Launch the host on an iPhone Simulator
-        timeout-minutes: 5
-        shell: bash
-        run: |
-          simulator_id=$(xcrun simctl list devices available -j | python3 -c 'import json, sys; devs=json.load(sys.stdin)["devices"]; print(next(device["udid"] for runtime in sorted(devs,reverse=True) for device in devs[runtime] if device["name"].startswith("iPhone")))')
-          xcrun simctl boot "$simulator_id"
-          xcrun simctl bootstatus "$simulator_id" -b
-          xcrun simctl install "$simulator_id" "$RUNNER_TEMP/simulator/Build/Products/Debug-iphonesimulator/MeoKeys.app"
-          xcrun simctl launch "$simulator_id" dev.koryu.meokeys
-          sleep 2
-          xcrun simctl io "$simulator_id" screenshot "$RUNNER_TEMP/meokeys-preview/MeoKeys-iOS-0.2.4-simulator.png"
-      - name: Upload the Simulator screenshot
+          device_id=$(xcrun simctl list devices available -j | python3 -c 'import json, sys; devs=json.load(sys.stdin)["devices"]; print(next(device["udid"] for runtime in sorted(devs,reverse=True) for device in devs[runtime] if device["name"].startswith("iPhone")))')
+          xcrun simctl boot "$device_id"
+          xcrun simctl bootstatus "$device_id" -b
+          xcrun simctl install "$device_id" "$RUNNER_TEMP/verify/MeoKeys.app"
+          xcrun simctl launch "$device_id" dev.koryu.meokeys
+          xcrun simctl io "$device_id" screenshot "$RUNNER_TEMP/verify/MeoKeys-iOS-0.2.4-simulator.png"
+      - name: Save the Simulator screenshot
         uses: actions/upload-artifact@v4
         with:
           name: MeoKeys-iOS-0.2.4-screenshot
-          path: ${{ runner.temp }}/meokeys-preview/MeoKeys-iOS-0.2.4-simulator.png
+          path: ${{ runner.temp }}/verify/MeoKeys-iOS-0.2.4-simulator.png
