@@ -27,7 +27,7 @@ APK SHA-256: `98a3b3971295b6416046e189832f9755f9cc2d995f6a442068e018b38bc1a29d`
 
 ### iOS 16 and up
 
-**[Download the iOS 0.2.4 Simulator preview](https://github.com/koryudev/meo-keys/releases/tag/ios-v0.2.4-simulator)** for an Apple silicon Mac with Xcode and an iOS Simulator runtime. Installing on a physical iPhone requires a signed device build. See [Build iOS](#build-ios) for the source workflow.
+**[Download the iOS 0.2.5 Simulator preview](https://github.com/koryudev/meo-keys/releases/tag/ios-v0.2.5-simulator)** for an Apple silicon Mac with Xcode and an iOS Simulator runtime. The app was installed and launched in Simulator. Installing on a physical iPhone requires a signed device build. See [Build iOS](#build-ios) for the source workflow.
 
 ## Typing with Telex
 

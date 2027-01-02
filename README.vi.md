@@ -19,7 +19,7 @@ SHA‑256 của APK 0.2.5 là `98a3b3971295b6416046e189832f9755f9cc2d995f6a44206
 
 ### iOS 16 trở lên
 
-**[Tải bản xem thử iOS 0.2.4 cho Simulator](https://github.com/koryudev/meo-keys/releases/tag/ios-v0.2.4-simulator)**. Gói chạy trên Mac Apple silicon có Xcode và iOS Simulator. Để cài trên iPhone thật, cần build ký bằng Apple Team phù hợp. Xem [cách build iOS](#build-ios).
+**[Tải bản xem thử iOS 0.2.5 cho Simulator](https://github.com/koryudev/meo-keys/releases/tag/ios-v0.2.5-simulator)**. Đã cài và mở app trên Simulator. Gói chạy trên Mac Apple silicon có Xcode và iOS Simulator. Để cài trên iPhone thật, cần build ký bằng Apple Team phù hợp. Xem [cách build iOS](#build-ios).
 
 ## Giới thiệu
 
