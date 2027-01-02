@@ -47,7 +47,15 @@ jobs:
             mkdir -p "$RUNNER_TEMP/meokeys-preview"
             ditto -c -k --keepParent "$app" "$RUNNER_TEMP/meokeys-preview/MeoKeys-iOS-0.2.4-$build_target.zip"
           done
+      - name: Upload build products
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MeoKeys-iOS-0.2.4-preview
+          path: ${{ runner.temp }}/meokeys-preview/
+          if-no-files-found: warn
       - name: Launch the host on an iPhone Simulator
+        timeout-minutes: 5
         shell: bash
         run: |
           simulator_id=$(xcrun simctl list devices available -j | python3 -c 'import json, sys; devs=json.load(sys.stdin)["devices"]; print(next(device["udid"] for runtime in sorted(devs,reverse=True) for device in devs[runtime] if device["name"].startswith("iPhone")))')
@@ -58,10 +66,8 @@ jobs:
           xcrun simctl launch "$simulator_id" dev.koryu.meokeys
           sleep 2
           xcrun simctl io "$simulator_id" screenshot "$RUNNER_TEMP/meokeys-preview/MeoKeys-iOS-0.2.4-simulator.png"
-      - name: Upload build products
-        if: always()
+      - name: Upload the Simulator screenshot
         uses: actions/upload-artifact@v4
         with:
-          name: MeoKeys-iOS-0.2.4-preview
-          path: ${{ runner.temp }}/meokeys-preview/
-          if-no-files-found: warn
+          name: MeoKeys-iOS-0.2.4-screenshot
+          path: ${{ runner.temp }}/meokeys-preview/MeoKeys-iOS-0.2.4-simulator.png
