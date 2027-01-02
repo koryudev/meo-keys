@@ -12,6 +12,7 @@ import android.graphics.Path;
 import android.graphics.PointF;
 import android.graphics.Rect;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.StateListDrawable;
@@ -45,7 +46,12 @@ import java.util.Map;
 @SuppressLint("ViewConstructor") // Created by CatIme with an input listener.
 final class KeyboardView extends FrameLayout {
     static final String DELETE = "delete", SHIFT = "shift", MODE = "mode", PAGE = "page",
-            LANGUAGE = "language", SPACE = "space", ENTER = "enter", VOICE = "voice";
+            LANGUAGE = "language", SPACE = "space", ENTER = "enter", VOICE = "voice", EMOJI = "emoji";
+    private static final String[] EMOJI_ROWS = {
+            "😀 😄 😂 🤣 😊 😍 🤗 😘 😉 😎",
+            "😇 😭 😮 😅 😆 😋 🤔 🙃 😴 😡",
+            "👍 🙌 👏 🙏 💪 ❤️ ✨ 🔥 🎉"
+    };
     private static final int INK = Color.rgb(32, 33, 43);
     private static final int MUTED = Color.rgb(82, 54, 71);
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -69,6 +75,8 @@ final class KeyboardView extends FrameLayout {
     private boolean deleteRepeated;
     private boolean vietnamese = true;
     private boolean voiceAllowed;
+    private boolean emojiAllowed;
+    private boolean emojiOpen;
     private boolean shifted;
     private boolean capsLock;
     private long lastShift;
@@ -150,6 +158,8 @@ final class KeyboardView extends FrameLayout {
         stopRepeat();
         this.enterLabel = enterLabel;
         this.voiceAllowed = voiceAllowed;
+        emojiAllowed = !numeric;
+        emojiOpen = false;
         shifted = capsLock = false;
         lastShift = 0;
         layer = numeric ? 1 : 0;
@@ -203,7 +213,7 @@ final class KeyboardView extends FrameLayout {
 
     @Override protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
-        int height = resolveSize(dp(landscape ? 224 : 269) + getPaddingBottom(), heightMeasureSpec);
+        int height = resolveSize(dp(landscape ? 224 : 292) + getPaddingBottom(), heightMeasureSpec);
         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
     }
 
@@ -221,15 +231,30 @@ final class KeyboardView extends FrameLayout {
         private final int topGuard;
         private final int rightGuard;
         private final boolean guarded;
+        private final Drawable icon;
         private final Runnable clearAccepted = () -> setActivated(false);
 
         KeyView(Context context, String id) {
             super(context);
-            boolean toggle = MODE.equals(id) || LANGUAGE.equals(id) || PAGE.equals(id);
+            boolean toggle = MODE.equals(id) || LANGUAGE.equals(id) || PAGE.equals(id) || EMOJI.equals(id);
             leftGuard = dp(DELETE.equals(id) || ENTER.equals(id) ? 5 : toggle ? 3 : 0);
             topGuard = dp(ENTER.equals(id) || toggle ? 3 : 0);
             rightGuard = dp(SHIFT.equals(id) || PAGE.equals(id) ? 5 : toggle ? 3 : 0);
             guarded = leftGuard != 0 || topGuard != 0 || rightGuard != 0;
+            icon = EMOJI.equals(id) && !emojiOpen ? context.getDrawable(R.drawable.key_emoji) : null;
+        }
+
+        @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+            super.onSizeChanged(w, h, oldw, oldh);
+            if (icon == null) return;
+            int x = (w - icon.getIntrinsicWidth()) / 2;
+            int y = (h - icon.getIntrinsicHeight()) / 2;
+            icon.setBounds(x, y, x + icon.getIntrinsicWidth(), y + icon.getIntrinsicHeight());
+        }
+
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            if (icon != null) icon.draw(canvas);
         }
 
         @Override public CharSequence getAccessibilityClassName() { return Button.class.getName(); }
@@ -396,7 +421,7 @@ final class KeyboardView extends FrameLayout {
     private void letters(LinearLayout row, String values, int size) {
         for (String value : values.split(" ")) {
             TextView key = add(row, value, value, value, 1, Color.WHITE, size);
-            if (layer == 0) letterButtons.put(key, value);
+            if (layer == 0 && !emojiOpen) letterButtons.put(key, value);
         }
     }
 
@@ -480,23 +505,33 @@ final class KeyboardView extends FrameLayout {
             {"1 2 3 4 5 6 7 8 9 0", "- / : ; ( ) ₫ & @ \"", "' ? ! + = * #"},
             {"[ ] { } < > \\ | %", "~ ` ^ _ € £ ¥ • …", "© ® ° § “ ” ’"}
         };
-        String[] keys = rows[layer];
+        String[] keys = emojiOpen ? EMOJI_ROWS : rows[layer];
         letters(row(), keys[0], size);
         LinearLayout middle = row();
-        if (layer != 1) halfKeySpacer(middle);
+        boolean indent = !emojiOpen && layer != 1;
+        if (indent) halfKeySpacer(middle);
         letters(middle, keys[1], size);
-        if (layer != 1) halfKeySpacer(middle);
+        if (indent) halfKeySpacer(middle);
         LinearLayout third = row();
         int function = 0xFFC9CBD5;
-        if (layer == 0) shiftButton = add(third, "⇧", SHIFT, "Chữ hoa", 1.5f, function, size);
-        else add(third, layer == 1 ? "#+=" : "123", PAGE, "Đổi trang ký hiệu", 1.5f, function, 13);
+        if (!emojiOpen) {
+            if (layer == 0) shiftButton = add(third, "⇧", SHIFT, "Chữ hoa", 1.5f, function, size);
+            else add(third, layer == 1 ? "#+=" : "123", PAGE, "Đổi trang ký hiệu", 1.5f, function, 13);
+        }
         letters(third, keys[2], size);
-        add(third, "⌫", DELETE, "Xóa", 1.5f, function, size);
+        add(third, "⌫", DELETE, "Xóa", emojiOpen ? 1 : 1.5f, function, size);
 
         LinearLayout bottom = row();
-        add(bottom, layer == 0 ? "123" : "ABC", MODE, "Chuyển chữ và số", 1.1f, function, 14);
+        if (emojiOpen) {
+            add(bottom, layer == 0 ? "ABC" : "123", EMOJI, "Đóng emoji", 1.1f, function, 14);
+        } else {
+            add(bottom, layer == 0 ? "123" : "ABC", MODE, "Chuyển chữ và số", 1.1f, function, 14);
+            if (emojiAllowed) {
+                add(bottom, "", EMOJI, "Mở emoji", 1, function, 14);
+            }
+        }
         add(bottom, ",", ",", "Dấu phẩy", .9f, Color.WHITE, 17);
-        add(bottom, "dấu cách", SPACE, "Dấu cách", 3.5f, Color.WHITE, 13);
+        add(bottom, "dấu cách", SPACE, "Dấu cách", emojiAllowed && !emojiOpen ? 3.1f : 3.5f, Color.WHITE, 13);
         add(bottom, ".", ".", "Dấu chấm", .9f, Color.WHITE, 17);
         boolean newline = enterLabel.equals("↵");
         add(bottom, enterLabel, ENTER, newline ? "Xuống dòng" : enterLabel,
@@ -513,6 +548,7 @@ final class KeyboardView extends FrameLayout {
         switch (id) {
             case MODE -> layer = layer == 0 ? 1 : 0;
             case PAGE -> layer = layer == 1 ? 2 : 1;
+            case EMOJI -> emojiOpen = !emojiOpen;
             case LANGUAGE -> {
                 vietnamese = !vietnamese;
                 reflectLanguage();
@@ -528,8 +564,8 @@ final class KeyboardView extends FrameLayout {
             }
             default -> {
                 String output = shifted && letterButtons.containsKey(view) ? id.toUpperCase(Locale.ROOT) : id;
-                listener.key(output, vietnamese && layer == 0);
-                if (id.length() != 1 || !shifted || capsLock) return;
+                listener.key(output, vietnamese && layer == 0 && !emojiOpen);
+                if (emojiOpen || id.length() != 1 || !shifted || capsLock) return;
                 shifted = false;
                 reflectShift();
                 return;

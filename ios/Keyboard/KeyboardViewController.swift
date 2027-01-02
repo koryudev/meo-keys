@@ -69,6 +69,12 @@ final class KeyboardViewController: UIInputViewController {
     private static let function = UIColor(red: 0.788, green: 0.796, blue: 0.835, alpha: 1)
     private static let rose = UIColor(red: 0.639, green: 0.224, blue: 0.376, alpha: 1)
     private static let pink = UIColor(red: 0.96, green: 0.84, blue: 0.89, alpha: 1)
+    private static let portraitHeight: CGFloat = 292
+    private static let emojiRows = [
+        "😀 😄 😂 🤣 😊 😍 🤗 😘 😉 😎",
+        "😇 😭 😮 😅 😆 😋 🤔 🙃 😴 😡",
+        "👍 🙌 👏 🙏 💪 ❤️ ✨ 🔥 🎉"
+    ]
 
     private let stack = UIStackView()
     private let mascot = CatOverlay(frame: .zero)
@@ -84,6 +90,7 @@ final class KeyboardViewController: UIInputViewController {
     private var shownGlobe = false
     private var vietnamese = true
     private var layer = 0
+    private var emojiOpen = false
     private var shifted = false
     private var capsLock = false
     private var lastShift = -1.0
@@ -110,7 +117,7 @@ final class KeyboardViewController: UIInputViewController {
         view.addSubview(stack)
         view.addSubview(mascot)
         configureToolbar()
-        let height = view.heightAnchor.constraint(equalToConstant: 269)
+        let height = view.heightAnchor.constraint(equalToConstant: Self.portraitHeight)
         height.priority = UILayoutPriority(999)
         self.height = height
         NSLayoutConstraint.activate([
@@ -150,7 +157,7 @@ final class KeyboardViewController: UIInputViewController {
         let horizontal = traitCollection.verticalSizeClass == .compact
         if horizontal != compact || shownGlobe != needsInputModeSwitchKey {
             compact = horizontal
-            height?.constant = compact ? 224 : 269
+            height?.constant = compact ? 224 : Self.portraitHeight
             mascot.headHeight = compact ? 17 : 23
             rebuild()
         }
@@ -170,7 +177,13 @@ final class KeyboardViewController: UIInputViewController {
         rebuild()
     }
 
+    private var emojiAllowed: Bool {
+        ![UIKeyboardType.numberPad, .decimalPad, .asciiCapableNumberPad, .numbersAndPunctuation,
+          .phonePad, .namePhonePad, .asciiCapable].contains(inputType)
+    }
+
     private func resetLayer() {
+        emojiOpen = false
         layer = [.numberPad, .decimalPad, .asciiCapableNumberPad, .numbersAndPunctuation].contains(inputType) ? 1 : 0
     }
 
@@ -273,7 +286,7 @@ final class KeyboardViewController: UIInputViewController {
             constraint.isActive = true
             toolbarHeight = constraint
         }
-        let letters = [
+        let letters = emojiOpen ? Self.emojiRows : [
             ["q w e r t y u i o p", "a s d f g h j k l", "z x c v b n m"],
             ["1 2 3 4 5 6 7 8 9 0", "- / : ; ( ) ₫ & @ \"", "' ? ! + = * #"],
             ["[ ] { } < > \\ | %", "~ ` ^ _ € £ ¥ • …", "© ® ° § “ ” ’"]
@@ -284,18 +297,23 @@ final class KeyboardViewController: UIInputViewController {
         let first = addRow(letterKeys(letters[0]))
         let middle = letterKeys(letters[1])
         let halfKey = Key(id: "", title: "", weight: 0.5)
-        let second = addRow(layer == 1 ? middle : [halfKey] + middle + [halfKey])
-        let third = addRow([modifier] + letterKeys(letters[2]) + [
-            Key(id: "delete", title: "⌫", label: "Xóa", weight: 1.5, color: Self.function)
+        let second = addRow(emojiOpen || layer == 1 ? middle : [halfKey] + middle + [halfKey])
+        let third = addRow((emojiOpen ? [] : [modifier]) + letterKeys(letters[2]) + [
+            Key(id: "delete", title: "⌫", label: "Xóa", weight: emojiOpen ? 1 : 1.5, color: Self.function)
         ])
-        var bottom = [Key(id: "mode", title: layer == 0 ? "123" : "ABC", label: "Chuyển chữ và số", weight: 1.15, color: Self.function, size: 14)]
+        var bottom = emojiOpen
+            ? [Key(id: "emoji", title: layer == 0 ? "ABC" : "123", label: "Đóng emoji", weight: 1.15, color: Self.function, size: 14)]
+            : [Key(id: "mode", title: layer == 0 ? "123" : "ABC", label: "Chuyển chữ và số", weight: 1.15, color: Self.function, size: 14)]
+        if emojiAllowed && !emojiOpen {
+            bottom.append(Key(id: "emoji", title: "", label: "Mở emoji", color: Self.function))
+        }
         if shownGlobe {
             bottom.append(Key(id: "globe", title: "", label: "Đổi bàn phím hệ thống", weight: 0.85, color: Self.function, size: 19))
         }
         let newline = enterLabel == "↵"
         bottom += [
             Key(id: ",", title: ",", label: "Dấu phẩy", weight: 0.9, size: 17),
-            Key(id: "space", title: "dấu cách", label: "Dấu cách", weight: 3.5, size: 13),
+            Key(id: "space", title: "dấu cách", label: "Dấu cách", weight: emojiAllowed && !emojiOpen ? 3.1 : 3.5, size: 13),
             Key(id: ".", title: ".", label: "Dấu chấm", weight: 0.9, size: 17),
             Key(id: "enter", title: enterLabel, label: newline ? "Xuống dòng" : enterLabel,
                 weight: 1.45, color: newline ? Self.function : Self.rose, size: newline ? 21 : 14)
@@ -317,6 +335,10 @@ final class KeyboardViewController: UIInputViewController {
         for key in keys {
             let button = KeyButton(frame: .zero)
             button.setTitle(key.title, for: .normal)
+            if key.id == "emoji", !emojiOpen {
+                button.setImage(UIImage(systemName: "face.smiling", withConfiguration: UIImage.SymbolConfiguration(pointSize: 19)), for: .normal)
+                button.tintColor = Self.ink
+            }
             button.setTitleColor(key.id == "enter" && enterLabel != "↵" ? .white : Self.ink, for: .normal)
             button.titleLabel?.font = .systemFont(ofSize: key.size, weight: key.size < 18 ? .medium : .regular)
             button.titleLabel?.adjustsFontSizeToFitWidth = true
@@ -416,6 +438,7 @@ final class KeyboardViewController: UIInputViewController {
         switch id {
         case "mode": layer = layer == 0 ? 1 : 0
         case "page": layer = layer == 1 ? 2 : 1
+        case "emoji": emojiOpen.toggle()
         case "shift":
             let now = CACurrentMediaTime()
             capsLock = !capsLock && shifted && lastShift >= 0 && now - lastShift < 0.3
@@ -426,6 +449,10 @@ final class KeyboardViewController: UIInputViewController {
         case "space": textDocumentProxy.insertText(" "); return
         case "enter": textDocumentProxy.insertText("\n"); return
         default:
+            if emojiOpen {
+                textDocumentProxy.insertText(id)
+                return
+            }
             let value = shifted && layer == 0 ? id.uppercased() : id
             insertLetter(value)
             guard shifted && !capsLock else { return }
