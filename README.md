@@ -27,7 +27,7 @@ APK SHA-256: `2934d832a98086f57ef5c4924744a3df8438a6376913c42cba259cf1f17cb97f`
 
 ### iOS 16 and up
 
-**There is no iOS download yet.** The iOS source includes a host app and a Custom Keyboard Extension. A Simulator build needs full Xcode and an iOS runtime. An iPhone requires a signed device build. See [Build iOS](#build-ios) for the source workflow.
+**[Download the iOS 0.2.4 Simulator preview](https://github.com/koryudev/meo-keys/releases/tag/ios-v0.2.4-simulator)** for an Apple silicon Mac with Xcode and an iOS Simulator runtime. Installing on a physical iPhone requires a signed device build. See [Build iOS](#build-ios) for the source workflow.
 
 ## Typing with Telex
 

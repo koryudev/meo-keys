@@ -19,7 +19,7 @@ SHA‑256 của APK 0.2.4 là `2934d832a98086f57ef5c4924744a3df8438a6376913c42cb
 
 ### iOS 16 trở lên
 
-**Chưa có bản tải iOS.** Dự án đã có app và Keyboard Extension. Cần Xcode đầy đủ và iOS runtime để tạo gói `.app` chạy trong Simulator. Cài lên iPhone thật cần build ký bằng Team thích hợp, thông qua Xcode hoặc gói IPA tương thích với thiết bị. Xem [cách build iOS](#build-ios) nếu có Xcode.
+**[Tải bản xem thử iOS 0.2.4 cho Simulator](https://github.com/koryudev/meo-keys/releases/tag/ios-v0.2.4-simulator)**. Gói chạy trên Mac Apple silicon có Xcode và iOS Simulator. Để cài trên iPhone thật, cần build ký bằng Apple Team phù hợp. Xem [cách build iOS](#build-ios).
 
 ## Giới thiệu
 
