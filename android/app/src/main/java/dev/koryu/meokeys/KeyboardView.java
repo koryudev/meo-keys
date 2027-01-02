@@ -3,6 +3,7 @@ package dev.koryu.meokeys;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -14,16 +15,23 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.StateListDrawable;
+import android.media.AudioAttributes;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.os.VibrationAttributes;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.provider.Settings;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowInsets;
 import android.widget.FrameLayout;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -35,7 +43,7 @@ import java.util.Map;
 @SuppressLint("ViewConstructor") // Created by CatIme with an input listener.
 final class KeyboardView extends FrameLayout {
     static final String DELETE = "delete", SHIFT = "shift", MODE = "mode", PAGE = "page",
-            LANGUAGE = "language", SPACE = "space", ENTER = "enter", GLOBE = "globe";
+            LANGUAGE = "language", SPACE = "space", ENTER = "enter", VOICE = "voice";
     private static final int INK = Color.rgb(32, 33, 43);
     private static final int MUTED = Color.rgb(82, 54, 71);
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -43,15 +51,18 @@ final class KeyboardView extends FrameLayout {
     private final LinearLayout layout;
     private final MascotOverlay mascotOverlay;
     private final Rect keyBounds = new Rect();
+    private final Vibrator vibrator;
+    private final VibrationEffect keyPulse;
     private final SharedPreferences preferences;
     private Mascot mascot;
     private final Map<TextView, String> letterButtons = new LinkedHashMap<>();
-    private TextView shiftButton;
+    private KeyView shiftButton;
     private TextView languageButton;
-    private TextView toolbar;
     private TextView mascotButton;
     private TextView repeatingKey;
+    private boolean deleteRepeated;
     private boolean vietnamese = true;
+    private boolean voiceAllowed;
     private boolean shifted;
     private boolean capsLock;
     private long lastShift;
@@ -64,7 +75,9 @@ final class KeyboardView extends FrameLayout {
         CAT("Mèo đen", INK, INK, 0xFF5B2742),
         RABBIT("Thỏ Kem", 0xFF704C58, 0xFFFFF3E0, 0xFFB46A83),
         PANDA("Gấu Trúc", 0xFF282B35, 0xFFF8F6EF, 0xFF454758),
-        FROG("Ếch Matcha", 0xFF3B6652, 0xFFACD77D, 0xFF558361);
+        FROG("Ếch Matcha", 0xFF3B6652, 0xFFACD77D, 0xFF558361),
+        WOLF("Sói Xám", 0xFF26344A, 0xFF8B9CB7, 0xFF3D6287),
+        BEAR("Gấu Nâu", 0xFF4A2D22, 0xFFAF7043, 0xFF8D5533);
 
         final String label;
         final int outline;
@@ -89,7 +102,12 @@ final class KeyboardView extends FrameLayout {
     private final Runnable repeat = new Runnable() {
         @Override public void run() {
             if (repeatingKey == null || !repeatingKey.isPressed()) return;
-            press(repeatingKey, DELETE);
+            if (deleteRepeated) {
+                listener.key(DELETE, false);
+            } else {
+                deleteRepeated = true;
+                press(repeatingKey, DELETE);
+            }
             handler.postDelayed(this, 65);
         }
     };
@@ -97,6 +115,8 @@ final class KeyboardView extends FrameLayout {
     KeyboardView(Context context, Listener listener) {
         super(context);
         this.listener = listener;
+        vibrator = context.getSystemService(Vibrator.class);
+        keyPulse = vibrator != null && vibrator.hasAmplitudeControl() ? VibrationEffect.createOneShot(10, 40) : null;
         preferences = context.getSharedPreferences("appearance", Context.MODE_PRIVATE);
         mascot = Mascot.fromPreference(preferences.getString("mascot", ""));
         setBackground(round(Color.rgb(224, 225, 232), 15));
@@ -119,9 +139,10 @@ final class KeyboardView extends FrameLayout {
         rebuild();
     }
 
-    void reset(String enterLabel, boolean numeric) {
+    void reset(String enterLabel, boolean numeric, boolean voiceAllowed) {
         stopRepeat();
         this.enterLabel = enterLabel;
+        this.voiceAllowed = voiceAllowed;
         shifted = capsLock = false;
         lastShift = 0;
         layer = numeric ? 1 : 0;
@@ -133,6 +154,7 @@ final class KeyboardView extends FrameLayout {
         handler.removeCallbacks(repeat);
         if (repeatingKey != null) repeatingKey.setPressed(false);
         repeatingKey = null;
+        deleteRepeated = false;
     }
 
     void setMotionSettings(boolean powerSaving, boolean motionEnabled) {
@@ -154,7 +176,7 @@ final class KeyboardView extends FrameLayout {
 
     @Override protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
-        int height = resolveSize(dp(landscape ? 224 : 287) + getPaddingBottom(), heightMeasureSpec);
+        int height = resolveSize(dp(landscape ? 224 : 269) + getPaddingBottom(), heightMeasureSpec);
         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
     }
 
@@ -168,13 +190,25 @@ final class KeyboardView extends FrameLayout {
     }
 
     private class KeyView extends TextView {
-        KeyView(Context context) { super(context); }
+        private final int leftGuard;
+        private final int topGuard;
+        private final int rightGuard;
+        private final boolean guarded;
+
+        KeyView(Context context, String id) {
+            super(context);
+            boolean toggle = MODE.equals(id) || LANGUAGE.equals(id) || PAGE.equals(id);
+            leftGuard = dp(DELETE.equals(id) || ENTER.equals(id) ? 5 : toggle ? 3 : 0);
+            topGuard = dp(ENTER.equals(id) || toggle ? 3 : 0);
+            rightGuard = dp(SHIFT.equals(id) || PAGE.equals(id) ? 5 : toggle ? 3 : 0);
+            guarded = leftGuard != 0 || topGuard != 0 || rightGuard != 0;
+        }
 
         @Override public CharSequence getAccessibilityClassName() { return Button.class.getName(); }
 
         @Override public boolean onTouchEvent(MotionEvent event) {
             switch (event.getActionMasked()) {
-                case MotionEvent.ACTION_DOWN -> setPressed(true);
+                case MotionEvent.ACTION_DOWN -> setPressed(startsInside(event));
                 case MotionEvent.ACTION_MOVE -> {
                     if (!containsTouch(event)) setPressed(false);
                 }
@@ -189,7 +223,13 @@ final class KeyboardView extends FrameLayout {
             return true;
         }
 
+        boolean startsInside(MotionEvent event) {
+            return event.getX() >= leftGuard && event.getX() < getWidth() - rightGuard
+                    && event.getY() >= topGuard;
+        }
+
         boolean containsTouch(MotionEvent event) {
+            if (guarded) return startsInside(event) && event.getY() < getHeight();
             int tolerance = dp(4);
             return event.getX() >= -tolerance && event.getY() >= -tolerance
                     && event.getX() < getWidth() + tolerance && event.getY() < getHeight() + tolerance;
@@ -199,21 +239,26 @@ final class KeyboardView extends FrameLayout {
     }
 
     private final class DeleteKey extends KeyView {
-        DeleteKey(Context context) { super(context); }
+        DeleteKey(Context context) { super(context, DELETE); }
 
         @Override public boolean onTouchEvent(MotionEvent event) {
             switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN -> {
                     stopRepeat();
+                    if (!startsInside(event)) return true;
                     repeatingKey = this;
                     setPressed(true);
-                    performClick();
                     handler.postDelayed(repeat, 380);
                 }
                 case MotionEvent.ACTION_MOVE -> {
                     if (!containsTouch(event)) stopRepeat();
                 }
-                case MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_UP -> stopRepeat();
+                case MotionEvent.ACTION_UP -> {
+                    boolean clicked = repeatingKey == this && isPressed() && !deleteRepeated && containsTouch(event);
+                    stopRepeat();
+                    if (clicked) performClick();
+                }
+                case MotionEvent.ACTION_CANCEL -> stopRepeat();
                 default -> { }
             }
             return true;
@@ -221,8 +266,8 @@ final class KeyboardView extends FrameLayout {
 
     }
 
-    private TextView key(String title, String id, String accessibility, int color, int size) {
-        TextView view = DELETE.equals(id) ? new DeleteKey(getContext()) : new KeyView(getContext());
+    private KeyView key(String title, String id, String accessibility, int color, int size) {
+        KeyView view = DELETE.equals(id) ? new DeleteKey(getContext()) : new KeyView(getContext(), id);
         view.setGravity(Gravity.CENTER);
         view.setText(title);
         view.setTextSize(size);
@@ -231,35 +276,64 @@ final class KeyboardView extends FrameLayout {
         view.setContentDescription(accessibility);
         view.setFocusable(true);
         view.setElevation(dp(1));
-        view.setOnClickListener(button -> press(view, id));
+        view.setOnClickListener(button -> {
+            keyHaptic(button);
+            press(view, id);
+        });
         return view;
     }
 
-    private void setKeyBackground(TextView view, int color) {
-        setKeyBackground(view, color, 0, 0);
+    @SuppressWarnings("deprecation") // The AudioAttributes overload is needed before API 33.
+    private void keyHaptic(View key) {
+        if (!key.isHapticFeedbackEnabled() || Settings.System.getInt(getContext().getContentResolver(),
+                Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) == 0) return;
+        if (keyPulse == null) {
+            if (Build.VERSION.SDK_INT >= 34) {
+                key.performHapticFeedback(HapticFeedbackConstants.SEGMENT_FREQUENT_TICK);
+            }
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 33) {
+            vibrator.vibrate(keyPulse, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH));
+        } else {
+            vibrator.vibrate(keyPulse, new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).build());
+        }
     }
 
-    private void setKeyBackground(TextView view, int color, int insetX, int insetY) {
+    private void setKeyBackground(View view, int color) {
+        setKeyBackground(view, color, 0, 0, 0);
+    }
+
+    private void setKeyBackground(View view, int color, int insetLeft, int insetY, int insetRight) {
         StateListDrawable background = new StateListDrawable();
         background.addState(new int[]{android.R.attr.state_pressed}, round(0xFFF5A8C3, 8));
         background.addState(new int[]{android.R.attr.state_focused}, round(0xFFF5C1D5, 8));
         background.addState(new int[]{}, round(color, 8));
-        view.setBackground(new InsetDrawable(background, insetX, insetY, insetX, insetY));
+        view.setBackground(new InsetDrawable(background, insetLeft, insetY, insetRight, insetY));
     }
 
-    private TextView add(LinearLayout row, String title, String id, String accessibility, float weight, int color, int size) {
+    private void setRowKeyBackground(KeyView key, int color) {
+        setKeyBackground(key, color, Math.max(dp(2), key.leftGuard),
+                Math.max(dp(2.5f), key.topGuard), Math.max(dp(2), key.rightGuard));
+    }
+
+    private KeyView add(LinearLayout row, String title, String id, String accessibility, float weight, int color, int size) {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, -1, weight);
-        TextView key = key(title, id, accessibility, color, size);
-        setKeyBackground(key, color, dp(2), dp(2.5f));
+        KeyView key = key(title, id, accessibility, color, size);
+        setRowKeyBackground(key, color);
         row.addView(key, params);
         return key;
     }
 
-    private LinearLayout row(float inset) {
+    private LinearLayout row() {
         LinearLayout row = new LinearLayout(getContext());
-        row.setPadding(dp(inset), 0, dp(inset), 0);
         layout.addView(row, new LinearLayout.LayoutParams(-1, 0, 1));
         return row;
+    }
+
+    private void halfKeySpacer(LinearLayout row) {
+        row.addView(new View(getContext()), new LinearLayout.LayoutParams(0, 1, .5f));
     }
 
     private void letters(LinearLayout row, String values, int size) {
@@ -273,7 +347,7 @@ final class KeyboardView extends FrameLayout {
         if (shiftButton == null) return;
         shiftButton.setText(capsLock ? "⇪" : "⇧");
         shiftButton.setContentDescription(capsLock ? "Khóa chữ hoa" : "Chữ hoa");
-        setKeyBackground(shiftButton, shifted ? 0xFFF5C1D5 : 0xFFC9CBD5, dp(2), dp(2.5f));
+        setRowKeyBackground(shiftButton, shifted ? 0xFFF5C1D5 : 0xFFC9CBD5);
         for (var entry : letterButtons.entrySet()) {
             String title = shifted ? entry.getValue().toUpperCase(Locale.ROOT) : entry.getValue();
             entry.getKey().setText(title);
@@ -282,8 +356,9 @@ final class KeyboardView extends FrameLayout {
     }
 
     private void reflectLanguage() {
-        toolbar.setText(vietnamese ? R.string.toolbar_telex : R.string.toolbar_english);
         languageButton.setText(vietnamese ? "VI" : "EN");
+        languageButton.setContentDescription(getResources().getString(
+                vietnamese ? R.string.language_to_english : R.string.language_to_vietnamese));
     }
 
     private void reflectMascot() {
@@ -302,7 +377,7 @@ final class KeyboardView extends FrameLayout {
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(8), 0, 0, 0);
         layout.addView(bar, new LinearLayout.LayoutParams(-1, dp(compact ? 34 : 44)));
-        mascotButton = new KeyView(getContext());
+        mascotButton = new KeyView(getContext(), "");
         mascotButton.setGravity(Gravity.CENTER);
         mascotButton.setTextSize(12);
         mascotButton.setTextColor(MUTED);
@@ -317,38 +392,58 @@ final class KeyboardView extends FrameLayout {
         bar.addView(mascotButton, new LinearLayout.LayoutParams(dp(104), dp(compact ? 27 : 32)));
         reflectMascot();
 
-        toolbar = new TextView(getContext());
-        toolbar.setPadding(dp(10), 0, 0, 0);
-        toolbar.setGravity(Gravity.CENTER_VERTICAL);
-        toolbar.setTextColor(MUTED);
-        toolbar.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        toolbar.setTextSize(10);
-        toolbar.setLetterSpacing(.10f);
-        bar.addView(toolbar, new LinearLayout.LayoutParams(-2, -1));
+        languageButton = key("", LANGUAGE, "", 0xFFF0E7ED, 12);
+        languageButton.setTextColor(MUTED);
+        languageButton.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        languageButton.setPaddingRelative(dp(9), 0, dp(9), 0);
+        languageButton.setCompoundDrawablePadding(dp(4));
+        languageButton.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.key_language, 0, 0, 0);
+        languageButton.setCompoundDrawableTintList(ColorStateList.valueOf(MUTED));
+        setKeyBackground(languageButton, 0xFFF0E7ED);
+        LinearLayout.LayoutParams languagePosition = new LinearLayout.LayoutParams(dp(62), dp(compact ? 27 : 32));
+        languagePosition.setMarginStart(dp(6));
+        bar.addView(languageButton, languagePosition);
+        if (voiceAllowed) {
+            ImageButton microphone = new ImageButton(getContext());
+            microphone.setImageResource(R.drawable.key_microphone);
+            microphone.setImageTintList(ColorStateList.valueOf(MUTED));
+            microphone.setContentDescription(getResources().getString(R.string.voice_input));
+            setKeyBackground(microphone, 0xFFF0E7ED);
+            microphone.setOnClickListener(button -> {
+                keyHaptic(button);
+                listener.key(VOICE, false);
+            });
+            LinearLayout.LayoutParams voicePosition = new LinearLayout.LayoutParams(dp(44), dp(compact ? 27 : 32));
+            voicePosition.setMarginStart(dp(4));
+            bar.addView(microphone, voicePosition);
+        }
 
         String[][] rows = {
             {"q w e r t y u i o p", "a s d f g h j k l", "z x c v b n m"},
-            {"1 2 3 4 5 6 7 8 9 0", "@ # ₫ % & - + ( )", "* \" ' : ; ! ?"},
-            {"[ ] { } < > = / \\ |", "~ ` ^ _ € £ ¥ • …", "© ® ° § “ ” ’"}
+            {"1 2 3 4 5 6 7 8 9 0", "- / : ; ( ) ₫ & @ \"", "' ? ! + = * #"},
+            {"[ ] { } < > \\ | %", "~ ` ^ _ € £ ¥ • …", "© ® ° § “ ” ’"}
         };
         String[] keys = rows[layer];
-        letters(row(0), keys[0], size);
-        letters(row(9), keys[1], size);
-        LinearLayout third = row(0);
+        letters(row(), keys[0], size);
+        LinearLayout middle = row();
+        if (layer != 1) halfKeySpacer(middle);
+        letters(middle, keys[1], size);
+        if (layer != 1) halfKeySpacer(middle);
+        LinearLayout third = row();
         int function = 0xFFC9CBD5;
         if (layer == 0) shiftButton = add(third, "⇧", SHIFT, "Chữ hoa", 1.5f, function, size);
         else add(third, layer == 1 ? "#+=" : "123", PAGE, "Đổi trang ký hiệu", 1.5f, function, 13);
         letters(third, keys[2], size);
-        add(third, "⌫", DELETE, "Xóa", 1.65f, function, size);
+        add(third, "⌫", DELETE, "Xóa", 1.5f, function, size);
 
-        LinearLayout bottom = row(0);
+        LinearLayout bottom = row();
         add(bottom, layer == 0 ? "123" : "ABC", MODE, "Chuyển chữ và số", 1.1f, function, 14);
-        add(bottom, "◎", GLOBE, "Đổi bàn phím hệ thống", .85f, function, 19);
-        languageButton = add(bottom, "VI", LANGUAGE, "Đổi tiếng Việt hoặc tiếng Anh", .9f, 0xFFF5D6E2, 13);
-        add(bottom, ",", ",", "Dấu phẩy", .65f, Color.WHITE, 17);
-        add(bottom, "dấu cách", SPACE, "Dấu cách", 2.5f, Color.WHITE, 13);
-        add(bottom, ".", ".", "Dấu chấm", .65f, Color.WHITE, 17);
-        add(bottom, enterLabel, ENTER, enterLabel.equals("↵") ? "Xuống dòng" : enterLabel, 1.7f, 0xFFA33960, 14);
+        add(bottom, ",", ",", "Dấu phẩy", .9f, Color.WHITE, 17);
+        add(bottom, "dấu cách", SPACE, "Dấu cách", 3.5f, Color.WHITE, 13);
+        add(bottom, ".", ".", "Dấu chấm", .9f, Color.WHITE, 17);
+        boolean newline = enterLabel.equals("↵");
+        add(bottom, enterLabel, ENTER, newline ? "Xuống dòng" : enterLabel,
+                1.45f, newline ? function : 0xFFA33960, newline ? size : 14);
         reflectShift();
         reflectLanguage();
     }
@@ -356,7 +451,7 @@ final class KeyboardView extends FrameLayout {
     private void press(TextView view, String id) {
         view.getDrawingRect(keyBounds);
         offsetDescendantRectToMyCoords(view, keyBounds);
-        mascotOverlay.hit(keyBounds.exactCenterX() - mascotOverlay.getLeft(),
+        mascotOverlay.hit(id, keyBounds.exactCenterX() - mascotOverlay.getLeft(),
                 keyBounds.exactCenterY() - mascotOverlay.getTop());
         switch (id) {
             case MODE -> layer = layer == 0 ? 1 : 0;
@@ -389,6 +484,11 @@ final class KeyboardView extends FrameLayout {
     private final class MascotOverlay extends View {
         private static final int CONTACT_MS = 42;
         private static final int RETRACT_MS = 124;
+        private static final int RHYTHM_GAP_MS = 230;
+        private static final int WOLF_HOWL_MS = 290;
+        private static final int WOLF_FLASH_MS = 175;
+        private static final int FROG_FLOAT_MS = 460;
+        private static final int FROG_POP_MS = 180;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
         private final PointF[] targets = {new PointF(), new PointF()};
@@ -399,6 +499,11 @@ final class KeyboardView extends FrameLayout {
         private long lastBlink = -3900;
         private long blinkUntil;
         private long lastFrame;
+        private long howlAt = -1000;
+        private long popAt = -1000;
+        private int rhythmHits;
+        private int bubbleLevel;
+        private int poppedLevel;
         private int lastPaw = 1;
         private boolean framePending;
         private boolean powerSaving;
@@ -418,6 +523,8 @@ final class KeyboardView extends FrameLayout {
             starts[0] = starts[1] = -1000;
             lastHit = -1000;
             blinkUntil = 0;
+            howlAt = popAt = -1000;
+            rhythmHits = bubbleLevel = poppedLevel = 0;
             stamps.clear();
             invalidate();
         }
@@ -429,25 +536,51 @@ final class KeyboardView extends FrameLayout {
             postDelayed(frame, Math.max(0, lastFrame + interval - now));
         }
 
-        void hit(float x, float y) {
-            if (!motionEnabled) return;
+        void hit(String key, float x, float y) {
+            if (!motionEnabled || LANGUAGE.equals(key)) return;
             long now = SystemClock.uptimeMillis();
-            float center = getWidth() * .79f;
-            int preferred = x < center ? 0 : 1;
-            int paw = now - starts[preferred] < 155 ? 1 - lastPaw : preferred;
-            lastPaw = paw;
-            int duration = now - lastHit < 110 ? 43 : 77;
+            long interval = now - lastHit;
             lastHit = now;
             if (now - lastBlink >= 3900) {
                 lastBlink = now;
                 blinkUntil = now + 125;
             }
+            switch (mascot) {
+                case WOLF -> {
+                    rhythmHits = interval > RHYTHM_GAP_MS ? 1 : Math.min(4, rhythmHits + 1);
+                    if (rhythmHits == 3) howlAt = now;
+                    addStamp(x, y, now);
+                }
+                case FROG -> {
+                    if (".".equals(key)) {
+                        if (interval < FROG_FLOAT_MS && bubbleLevel > 0) {
+                            popAt = now;
+                            poppedLevel = bubbleLevel;
+                        }
+                        bubbleLevel = 0;
+                    } else {
+                        bubbleLevel = interval > RHYTHM_GAP_MS ? 1 : Math.min(5, bubbleLevel + 1);
+                    }
+                }
+                default -> reachForKey(x, y, now, interval < 110);
+            }
+            requestFrame(now);
+        }
+
+        private void reachForKey(float x, float y, long now, boolean fast) {
+            int preferred = x < getWidth() * .79f ? 0 : 1;
+            int paw = now - starts[preferred] < 155 ? 1 - lastPaw : preferred;
+            lastPaw = paw;
+            int duration = mascot == Mascot.BEAR ? (fast ? 51 : 94) : (fast ? 43 : 77);
             targets[paw].set(x, y);
             starts[paw] = now;
             travel[paw] = duration;
+            addStamp(x, y, now + duration);
+        }
+
+        private void addStamp(float x, float y, long time) {
             if (stamps.size() == 12) stamps.removeFirst();
-            stamps.addLast(new Stamp(x, y, now + duration));
-            requestFrame(now);
+            stamps.addLast(new Stamp(x, y, time));
         }
 
         private void line(Canvas canvas, float sx, float sy, float ex, float ey, float width, int color) {
@@ -479,13 +612,23 @@ final class KeyboardView extends FrameLayout {
             boolean compact = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
             long sinceHit = now - lastHit;
             float pulse = sinceHit < 220 ? (float) Math.sin(Math.PI * sinceHit / 220) : 0;
-            float y = dp((compact ? 17 : 23) + (mascot == Mascot.RABBIT ? 6 : 0)) -
-                    (mascot == Mascot.FROG ? dp(4) * pulse : 0);
+            if (mascot == Mascot.WOLF || mascot == Mascot.FROG) {
+                drawToolbarReaction(canvas, x, compact, now, sinceHit, pulse);
+                return;
+            }
+            float y = dp((compact ? 17 : 23) + (mascot == Mascot.RABBIT ? 6 : 0));
             while (!stamps.isEmpty() && now - stamps.peekFirst().time() > 420) stamps.removeFirst();
             for (Stamp stamp : stamps) {
                 long age = now - stamp.time();
                 if (age < 0 || age > 420) continue;
                 int tint = (Math.round(114 * (1 - age / 420f)) << 24) | (mascot.stamp & 0xFFFFFF);
+                if (mascot == Mascot.BEAR && age < 160) {
+                    paint.setColor((Math.round(145 * (1 - age / 160f)) << 24) | (mascot.stamp & 0xFFFFFF));
+                    paint.setStyle(Paint.Style.STROKE);
+                    paint.setStrokeWidth(dp(1.5f));
+                    canvas.drawCircle(stamp.x(), stamp.y(), dp(6) + dp(13) * age / 160f, paint);
+                    paint.setStyle(Paint.Style.FILL);
+                }
                 oval(canvas, stamp.x(), stamp.y() + dp(6), dp(9), dp(6), tint);
                 for (int toe = -1; toe <= 1; toe++) oval(canvas, stamp.x() + dp(toe * 4),
                         stamp.y() + dp(toe == 0 ? 0 : 2), dp(3), dp(4), tint);
@@ -495,12 +638,18 @@ final class KeyboardView extends FrameLayout {
                 long age = now - starts[paw];
                 float phase = age < travel[paw] ? age / (float) travel[paw]
                         : Math.max(0, 1 - Math.max(0, age - travel[paw] - CONTACT_MS) / (float) RETRACT_MS);
-                float reach = (float) Math.sin(Math.PI * .5 * phase);
+                float reach = mascot == Mascot.BEAR ? phase * phase : (float) Math.sin(Math.PI * .5 * phase);
                 float endX = sx + (targets[paw].x - sx) * reach;
                 float endY = sy + dp(17) + (targets[paw].y - sy - dp(17)) * reach;
-                line(canvas, sx, sy, endX, endY, dp(mascot == Mascot.PANDA ? 8 : 7), mascot.outline);
-                if (mascot == Mascot.RABBIT || mascot == Mascot.FROG) {
+                int thickness = mascot == Mascot.BEAR ? 10 : mascot == Mascot.PANDA ? 8 : 7;
+                line(canvas, sx, sy, endX, endY, dp(thickness), mascot.outline);
+                if (mascot == Mascot.RABBIT) {
                     line(canvas, sx, sy, endX, endY, dp(4), mascot.fur);
+                }
+                if (mascot == Mascot.BEAR) {
+                    line(canvas, sx, sy, endX, endY, dp(thickness - 3), mascot.fur);
+                    oval(canvas, endX, endY, dp(thickness + 2), dp(thickness), mascot.outline);
+                    oval(canvas, endX, endY, dp(thickness - 1), dp(thickness - 3), mascot.fur);
                 }
             }
 
@@ -510,10 +659,79 @@ final class KeyboardView extends FrameLayout {
             canvas.scale(scale, scale);
             boolean blinking = now < blinkUntil;
             float gaze = sinceHit < 240 ? (targets[lastPaw].x < x ? -1.4f : 1.4f) : 0;
+            if (mascot == Mascot.BEAR) {
+                float impact = (now - starts[lastPaw] - travel[lastPaw]) / 145f;
+                float squash = impact >= 0 && impact < 1 ? (float) Math.sin(Math.PI * impact) * .16f : 0;
+                canvas.scale(1 + squash * .6f, 1 - squash, 0, 12);
+            }
             if (mascot == Mascot.CAT) drawCat(canvas, blinking, gaze);
             else drawAnimal(canvas, blinking, gaze, pulse);
             canvas.restore();
             if (!stamps.isEmpty() || sinceHit < 240) requestFrame(now);
+        }
+
+        private void drawToolbarReaction(Canvas canvas, float x, boolean compact, long now, long sinceHit, float pulse) {
+            boolean wolf = mascot == Mascot.WOLF;
+            long howlAge = now - howlAt;
+            long popAge = now - popAt;
+            boolean howling = wolf && howlAge < WOLF_HOWL_MS;
+            boolean bubble = !wolf && bubbleLevel > 0 && sinceHit < FROG_FLOAT_MS;
+            boolean popping = !wolf && popAge < FROG_POP_MS;
+            if (wolf) {
+                while (!stamps.isEmpty() && now - stamps.peekFirst().time() >= WOLF_FLASH_MS) stamps.removeFirst();
+                for (Stamp stamp : stamps) {
+                    float progress = (now - stamp.time()) / (float) WOLF_FLASH_MS;
+                    int blue = (Math.round(175 * (1 - progress)) << 24) | 0x437BC2;
+                    oval(canvas, stamp.x() - dp(9), stamp.y() - dp(10), dp(9), dp(2.5f), blue);
+                    oval(canvas, stamp.x() + dp(9), stamp.y() - dp(10), dp(9), dp(2.5f), blue);
+                }
+            }
+            canvas.save();
+            canvas.translate(x, dp(compact ? 17 : 23));
+            float scale = dp(100) / 100f * (compact ? .82f : 1f);
+            canvas.scale(scale, scale);
+            if (wolf) {
+                float howl = howling ? (float) Math.sin(Math.PI * howlAge / WOLF_HOWL_MS) : 0;
+                canvas.save();
+                canvas.translate(0, -3 * howl);
+                canvas.rotate(-14 * howl);
+                drawWolf(canvas, now < blinkUntil, pulse, howl);
+                canvas.restore();
+                if (howling) {
+                    oval(canvas, 27 + 5 * howl, -7, 8, 2.6f, 0xFF5579AE);
+                    oval(canvas, 31 + 5 * howl, -13, 6, 2.2f, 0xFF7896C2);
+                }
+            } else {
+                drawAnimal(canvas, now < blinkUntil, 0, pulse);
+                if (bubble && !popping) {
+                    oval(canvas, 12, 7, 5, 4, mascot.outline);
+                    drawBubble(canvas, sinceHit);
+                }
+                if (popping) drawBubblePop(canvas, popAge);
+            }
+            canvas.restore();
+            if (sinceHit < 220 || howling || bubble || popping || !stamps.isEmpty()) requestFrame(now);
+        }
+
+        private void drawBubble(Canvas canvas, long age) {
+            float size = 6 + 2.7f * (bubbleLevel - 1 + Math.min(1, age / 100f));
+            float opacity = Math.min(1, (FROG_FLOAT_MS - age) / 135f);
+            float cy = -2 - age / 95f;
+            oval(canvas, 34, cy, size + 2, size + 2, (Math.round(205 * opacity) << 24) | 0x4D8876);
+            oval(canvas, 34, cy, size, size, (Math.round(245 * opacity) << 24) | 0xC3F7E8);
+            oval(canvas, 34 - size * .2f, cy - size * .24f, size * .25f, size * .22f,
+                    (Math.round(230 * opacity) << 24) | 0xFFFFFF);
+        }
+
+        private void drawBubblePop(Canvas canvas, long age) {
+            float progress = age / (float) FROG_POP_MS;
+            float radius = 4 + poppedLevel * 1.2f + progress * 10;
+            int color = (Math.round(210 * (1 - progress)) << 24) | 0x4E9E89;
+            for (int i = 0; i < 6; i++) {
+                double angle = i * Math.PI / 3;
+                oval(canvas, 34 + radius * (float) Math.cos(angle), -4 + radius * (float) Math.sin(angle),
+                        3.4f, 3.4f, color);
+            }
         }
 
         private void drawAnimal(Canvas canvas, boolean blinking, float gaze, float pulse) {
@@ -553,6 +771,7 @@ final class KeyboardView extends FrameLayout {
                         oval(canvas, side * 13, 6, 6.6f, 3.5f, 0xFFF1A69E);
                     }
                 }
+                case BEAR -> drawBear(canvas, blinking, gaze);
                 default -> { }
             }
             path.reset();
@@ -563,6 +782,46 @@ final class KeyboardView extends FrameLayout {
             paint.setStyle(Paint.Style.STROKE);
             canvas.drawPath(path, paint);
             paint.setStyle(Paint.Style.FILL);
+        }
+
+        private void drawWolf(Canvas canvas, boolean blinking, float flick, float howl) {
+            path.reset();
+            path.moveTo(-20, -2);
+            path.lineTo(-17 - 4 * flick, -20 + 4 * flick);
+            path.lineTo(-7, -11);
+            path.quadTo(0, -14, 7, -11);
+            path.lineTo(17 + 4 * flick, -20 + 2 * flick);
+            path.lineTo(20, -2);
+            path.lineTo(23, 4);
+            path.lineTo(15, 11);
+            path.quadTo(0, 20, -15, 11);
+            path.lineTo(-23, 4);
+            path.close();
+            paint.setColor(mascot.outline);
+            canvas.drawPath(path, paint);
+            oval(canvas, 0, 0, 36, 24, mascot.fur);
+            oval(canvas, 0, 8, 23, 12, 0xFFDCE4EF);
+            for (int side = -1; side <= 1; side += 2) {
+                oval(canvas, side * 8, 1, 9, blinking || howl > .35f ? 1.4f : 5, 0xFFFFDB86);
+                if (!blinking && howl <= .35f) oval(canvas, side * 8, 1, 3, 4.5f, mascot.outline);
+                line(canvas, side * 12, -3, side * 5, -1, 1.6f, mascot.outline);
+            }
+            oval(canvas, 0, 5.7f, 6, 4, mascot.outline);
+            if (howl > 0) oval(canvas, 2, 10, 2 + 5 * howl, 2 + 8 * howl, mascot.outline);
+        }
+
+        private void drawBear(Canvas canvas, boolean blinking, float gaze) {
+            for (int side = -1; side <= 1; side += 2) {
+                outlinedOval(canvas, side * 15, -11, 12, 12, mascot.fur);
+                oval(canvas, side * 15, -11, 6, 6, 0xFFDF9E67);
+            }
+            outlinedOval(canvas, 0, 1, 42, 30, mascot.fur);
+            oval(canvas, 0, 7, 23, 14, 0xFFE9B888);
+            for (int side = -1; side <= 1; side += 2) {
+                oval(canvas, side * 8 + gaze * .55f, 1, 4, blinking ? 1.2f : 5, mascot.outline);
+                line(canvas, side * 12, -5, side * 5, -4, 2, mascot.outline);
+            }
+            oval(canvas, 0, 5, 7, 4.7f, mascot.outline);
         }
 
         private void drawCat(Canvas canvas, boolean blinking, float gaze) {

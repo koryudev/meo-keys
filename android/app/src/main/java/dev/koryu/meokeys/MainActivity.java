@@ -69,7 +69,7 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams fieldParams = new LinearLayout.LayoutParams(-1, dp(86));
         fieldParams.topMargin = dp(8);
         column.addView(field, fieldParams);
-        text(column, "VI dùng Telex. Chạm VI để chuyển sang EN. Chạm ◎ để đổi bàn phím hệ thống.", 14, 0xFF5B4656, false, 10);
+        text(column, "Chạm VI/EN cạnh tên linh vật để đổi giữa Telex và tiếng Anh. Dùng nút bàn phím của Android hoặc mục 2 ở trên để chọn bàn phím hệ thống.", 14, 0xFF5B4656, false, 10);
         text(column, "Chạm nút tên linh vật ở đầu bàn phím để đổi nhân vật.", 14, 0xFF5B4656, false, 10);
         text(column, "Xử lý trên thiết bị. Mèo Keys không lưu hoặc gửi nội dung bạn gõ.", 14, 0xFF5B4656, false, 14);
         column.requestFocus();

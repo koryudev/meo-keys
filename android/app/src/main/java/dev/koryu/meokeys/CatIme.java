@@ -16,8 +16,11 @@ import android.text.InputType;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
+import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
+import android.view.inputmethod.InputMethodSubtype;
 import android.view.inputmethod.SurroundingText;
+import android.widget.Toast;
 
 public final class CatIme extends InputMethodService {
     private KeyboardView keyboard;
@@ -41,7 +44,7 @@ public final class CatIme extends InputMethodService {
         if (keyboard != null) {
             int type = info.inputType & InputType.TYPE_MASK_CLASS;
             keyboard.reset(label(info), type == InputType.TYPE_CLASS_NUMBER || type == InputType.TYPE_CLASS_PHONE
-                    || type == InputType.TYPE_CLASS_DATETIME);
+                    || type == InputType.TYPE_CLASS_DATETIME, canDictate(info));
         }
         startMotionUpdates();
     }
@@ -125,15 +128,48 @@ public final class CatIme extends InputMethodService {
                 && variation != InputType.TYPE_TEXT_VARIATION_URI;
     }
 
-    private void key(String key, boolean telex) {
-        if (key.equals(KeyboardView.GLOBE)) {
-            ((InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE)).showInputMethodPicker();
-            return;
+    private static boolean canDictate(EditorInfo info) {
+        return canReadContext(info) && (info.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) == 0;
+    }
+
+    private static boolean isVoiceKeyboard(InputMethodInfo method) {
+        int count = method.getSubtypeCount();
+        if (count == 0) return false;
+        for (int i = 0; i < count; i++) {
+            if (!"voice".equalsIgnoreCase(method.getSubtypeAt(i).getMode())) return false;
         }
+        return true;
+    }
+
+    private void startDictation() {
+        InputMethodManager manager = getSystemService(InputMethodManager.class);
+        for (var shortcut : manager.getShortcutInputMethodsAndSubtypes().entrySet()) {
+            for (InputMethodSubtype subtype : shortcut.getValue()) {
+                if ("voice".equalsIgnoreCase(subtype.getMode())) {
+                    if (Build.VERSION.SDK_INT >= 28) switchInputMethod(shortcut.getKey().getId(), subtype);
+                    else switchInputMethod(shortcut.getKey().getId());
+                    return;
+                }
+            }
+        }
+        for (InputMethodInfo method : manager.getEnabledInputMethodList()) {
+            if (isVoiceKeyboard(method)) {
+                switchInputMethod(method.getId());
+                return;
+            }
+        }
+        Toast.makeText(this, R.string.voice_enable_provider, Toast.LENGTH_SHORT).show();
+        manager.showInputMethodPicker();
+    }
+
+    private void key(String key, boolean telex) {
         InputConnection connection = getCurrentInputConnection();
         if (connection == null) return;
         EditorInfo info = getCurrentInputEditorInfo();
         switch (key) {
+            case KeyboardView.VOICE -> {
+                if (canDictate(info)) startDictation();
+            }
             case KeyboardView.DELETE -> delete(connection, canReadContext(info));
             case KeyboardView.SPACE -> connection.commitText(" ", 1);
             case KeyboardView.ENTER -> {

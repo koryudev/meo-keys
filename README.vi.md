@@ -6,16 +6,16 @@
 
 ### Android 8 trở lên
 
-**[Tải APK debug 0.2.3](https://github.com/koryudev/meo-keys-releases/releases/download/v0.2.3/MeoKeys-android-0.2.3-debug.apk)** · [Ghi chú phiên bản](https://github.com/koryudev/meo-keys-releases/releases/tag/v0.2.3)
+**[Tải APK debug 0.2.4](https://github.com/koryudev/meo-keys/releases/download/v0.2.4/MeoKeys-android-0.2.4-debug.apk)** · [Ghi chú phiên bản](https://github.com/koryudev/meo-keys/releases/tag/v0.2.4)
 
-Bản thử đã được cài và gõ thử trên Samsung chạy Android 17. Tay mèo vươn tới phím khi bật Tiết kiệm pin. Bản tải công khai không yêu cầu đăng nhập. Repo mã nguồn vẫn riêng tư.
+Bản thử debug có bàn phím thấp gọn hơn, rung nhẹ hơn và nút mic trên thanh công cụ. Bạn có thể tải APK mà không cần đăng nhập.
 
 1. Mở APK trên điện thoại. Nếu Android hỏi, cho phép **Cài ứng dụng không rõ nguồn gốc** cho trình duyệt hoặc trình quản lý tệp đang mở APK. Có thể tắt lại quyền đó sau khi cài xong.
 2. Mở **Mèo Keys** → **1. Bật Mèo Keys**, bật bàn phím trong Cài đặt và xác nhận thông báo hệ thống.
-3. Quay lại ứng dụng → **2. Chọn Mèo Keys** → **Mèo Keys**. Mở ô **Gõ thử**, chọn **VI** rồi nhập `Chaof banj`, kết quả là **Chào bạn**. Phím **◎** mở bộ chọn bàn phím hệ thống.
+3. Quay lại ứng dụng → **2. Chọn Mèo Keys** → **Mèo Keys**. Mở ô **Gõ thử**, chọn **VI** rồi nhập `Chaof banj`, kết quả là **Chào bạn**. Bạn cũng có thể đổi bàn phím qua nút bàn phím của Android nếu máy hiển thị nút đó.
 4. Để cập nhật tại chỗ, cài APK mới ký bằng cùng chứng thư. Nếu Android báo chữ ký không khớp, dừng cài và dùng bản cập nhật từ đúng nguồn. Để tắt, chọn bàn phím khác rồi tắt **Mèo Keys** ở danh sách bàn phím. Để gỡ, vào **Cài đặt → Ứng dụng → Mèo Keys → Gỡ cài đặt**.
 
-SHA‑256 của APK 0.2.3 là `7d26c7d5aa7a04dd5ee008e2ca16d6510a4b9e482348a23693dabc61c5cdefbf`.
+SHA‑256 của APK 0.2.4 là `2934d832a98086f57ef5c4924744a3df8438a6376913c42cba259cf1f17cb97f`.
 
 ### iOS 16 trở lên
 
@@ -28,8 +28,9 @@ Bàn phím hệ thống có linh vật tương tác dành cho iOS và Android. L
 ## Dùng thử
 
 - Mở `demo/index.html` bằng trình duyệt, rồi chọn **Xem mèo gõ thử** hoặc bấm phím trực tiếp. Ô thử cũng nhận bàn phím vật lý. Demo tự chạy khi mở từ ổ đĩa, kể cả khi máy offline.
-- Trong bàn phím hệ thống, **VI** bật Telex và **EN** gõ ký tự nguyên dạng. **123** mở số, **#+=** mở trang ký hiệu tiếp theo. Giữ **⌫** để xóa liên tục. Chạm **⇧** hai lần để khóa chữ hoa.
-- Chạm nút tên linh vật **↻** trên thanh công cụ để lần lượt chọn Mèo đen, Thỏ Kem, Gấu Trúc hoặc Ếch Matcha. Bàn phím chỉ ghi nhớ linh vật đã chọn. [Xem bản mẫu linh vật](artifacts/linh-vat.html)
+- Trên Android, chạm **VI/EN** cạnh tên linh vật để đổi giữa Telex và tiếng Anh. **123** mở số, **#+=** mở trang ký hiệu tiếp theo. Giữ **⌫** để xóa liên tục. Chạm **⇧** hai lần để khóa chữ hoa.
+- Chạm mic trên thanh công cụ để mở bộ nhập giọng nói đã bật, chẳng hạn **Nhập bằng giọng nói của Google**. Bộ nhập giọng nói xử lý âm thanh theo cài đặt riêng. Dùng nút đổi bàn phím Android để quay lại Mèo Keys nếu cần.
+- Chạm nút tên linh vật **↻** trên thanh công cụ để đổi bạn đồng hành. Trên Android, Sói Xám giật tai và hú im lặng khi gõ nhanh. Ếch Matcha thổi bong bóng và bấm dấu chấm sẽ làm bong bóng vỡ. Gấu Nâu tạo vòng gợn khi chạm phím. Bàn phím ghi nhớ linh vật đã chọn. [Xem bản mẫu bốn linh vật đầu tiên](artifacts/linh-vat.html)
 - Ví dụ Telex: `Chaof banj` → `Chào bạn`, `Tieengs Vieetj` → `Tiếng Việt`, `dduwowngf` → `đường`. Phím `s f r x j` đặt thanh, `z` bỏ dấu thanh và dấu phụ trong từ hiện tại. Lặp phím dấu để lấy lại ký tự đó, chẳng hạn `ass` → `as`.
 - Mèo Keys dùng Telex giản lược và vị trí dấu kiểu `hòa`, `hòe`, `thủy`. `w` đầu từ, `[` và `]` giữ nguyên. Có thể gõ dấu cuối từ, ví dụ `chieufe` → `chiều`, `nguoiwf` → `người`. [Hướng dẫn Telex của UniKey](https://www.unikey.org/support/ukmanual.html) · [Telex giản lược](https://www.unikey.org/version_4_6_2.html)
 

@@ -12,9 +12,9 @@ A Vietnamese and English system keyboard with a little cat that reaches out and 
 
 ### Android 8 and up
 
-**[Download the Android 0.2.3 debug APK](https://github.com/koryudev/meo-keys-releases/releases/download/v0.2.3/MeoKeys-android-0.2.3-debug.apk)** · [Release notes](https://github.com/koryudev/meo-keys-releases/releases/tag/v0.2.3)
+**[Download the Android 0.2.4 debug APK](https://github.com/koryudev/meo-keys/releases/download/v0.2.4/MeoKeys-android-0.2.4-debug.apk)** · [Release notes](https://github.com/koryudev/meo-keys/releases/tag/v0.2.4)
 
-This preview was tested on a Samsung phone running Android 17. It restores the cat’s reach while Battery Saver is on. The APK can be downloaded without signing in. Application source access is private.
+This debug preview adds a more compact layout, gentler key feedback, and a microphone shortcut. You can download the APK without signing in.
 
 1. Open the APK on your phone. If Android asks, allow installs from the browser or file manager opening it. You can turn that permission off after installing.
 2. Open **Mèo Keys** and tap **1. Bật Mèo Keys** to enable the keyboard in system settings. Review and confirm the Android prompt.
@@ -23,7 +23,7 @@ This preview was tested on a Samsung phone running Android 17. It restores the c
 
 Updates need the same signing certificate as the installed APK. If Android reports a signature mismatch, stop and get the update from the original source.
 
-APK SHA-256: `7d26c7d5aa7a04dd5ee008e2ca16d6510a4b9e482348a23693dabc61c5cdefbf`
+APK SHA-256: `2934d832a98086f57ef5c4924744a3df8438a6376913c42cba259cf1f17cb97f`
 
 ### iOS 16 and up
 
@@ -31,10 +31,12 @@ APK SHA-256: `7d26c7d5aa7a04dd5ee008e2ca16d6510a4b9e482348a23693dabc61c5cdefbf`
 
 ## Typing with Telex
 
-- Select **VI** for Vietnamese Telex or **EN** for plain English keys.
+- On Android, tap the **VI/EN** button next to the mascot name to switch between Vietnamese Telex and English.
+- Tap the toolbar microphone to open an enabled voice keyboard, such as Google Voice Typing. That keyboard handles audio according to its own settings. Use Android’s keyboard switcher to return to Mèo Keys if needed.
 - Try `Tieengs Vieetj` → **Tiếng Việt**, `dduwowngf` → **đường**, or `nguoiwf` → **người**.
 - Use `s f r x j` for tones and `z` to clear marks in the current word. Repeat a modifier to type it literally, as in `ass` → **as**.
 - Tap **↻** beside the character’s name to switch mascots. Hold **⌫** to keep deleting.
+- On Android, Gray Wolf flicks its ears and silently howls during a burst of typing. Matcha Frog blows a bubble that pops when you type a period. Brown Bear lands with a heavier tap and a short ripple.
 - To try it on a computer, open [the browser demo](demo/index.html) or [the mascot preview](artifacts/linh-vat.html) from the checked-out folder.
 
 ## Privacy and power

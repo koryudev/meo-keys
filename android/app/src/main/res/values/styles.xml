@@ -1,7 +1,9 @@
 <resources>
     <string name="input_name">Mèo Keys · Việt / Anh</string>
-    <string name="toolbar_telex">MÈO KEYS  ·  TELEX</string>
-    <string name="toolbar_english">MÈO KEYS  ·  ENGLISH</string>
+    <string name="language_to_english">Tiếng Việt Telex. Chạm để chuyển sang tiếng Anh</string>
+    <string name="language_to_vietnamese">Tiếng Anh. Chạm để chuyển sang tiếng Việt Telex</string>
+    <string name="voice_input">Nhập bằng giọng nói</string>
+    <string name="voice_enable_provider">Bật Nhập bằng giọng nói của Google trong cài đặt bàn phím Android.</string>
     <string name="mascot_cycle">%1$s ↻</string>
     <string name="mascot_accessibility">Đổi linh vật. Hiện tại là %1$s</string>
     <style name="BaseAppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
