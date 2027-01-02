@@ -4,6 +4,7 @@ private final class KeyButton: UIButton {
     private let cap = CALayer()
     var fill = UIColor.white { didSet { updateCapColor() } }
     var capInset = CGSize(width: 2, height: 3)
+    var touchInset = UIEdgeInsets.zero
     var accessibleAction: (() -> Void)?
 
     override init(frame: CGRect) {
@@ -21,7 +22,13 @@ private final class KeyButton: UIButton {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        cap.frame = bounds.insetBy(dx: capInset.width, dy: capInset.height)
+        cap.frame = bounds.inset(by: UIEdgeInsets(
+            top: max(capInset.height, touchInset.top), left: max(capInset.width, touchInset.left),
+            bottom: capInset.height, right: max(capInset.width, touchInset.right)))
+    }
+
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        super.point(inside: point, with: event) && bounds.inset(by: touchInset).contains(point)
     }
 
     override var isHighlighted: Bool {
@@ -62,11 +69,11 @@ final class KeyboardViewController: UIInputViewController {
     private let stack = UIStackView()
     private let mascot = CatOverlay(frame: .zero)
     private let toolbar = UIStackView()
-    private let languageStatus = UILabel()
+    private let languageButton = KeyButton(frame: .zero)
+    private let keyFeedback = UIImpactFeedbackGenerator(style: .soft)
     private let mascotButton = KeyButton(frame: .zero)
     private var letterButtons: [(button: KeyButton, value: String)] = []
     private weak var shiftButton: KeyButton?
-    private weak var languageButton: KeyButton?
     private var height: NSLayoutConstraint?
     private var toolbarHeight: NSLayoutConstraint?
     private var compact = false
@@ -78,6 +85,7 @@ final class KeyboardViewController: UIInputViewController {
     private var lastShift = -1.0
     private var deleteTimer: Timer?
     private var deleteButton: UIButton?
+    private var deleteRepeated = false
     private var enterLabel = "↵"
     private var inputType = UIKeyboardType.default
 
@@ -94,7 +102,7 @@ final class KeyboardViewController: UIInputViewController {
         view.addSubview(stack)
         view.addSubview(mascot)
         configureToolbar()
-        let height = view.heightAnchor.constraint(equalToConstant: 287)
+        let height = view.heightAnchor.constraint(equalToConstant: 269)
         height.priority = UILayoutPriority(999)
         self.height = height
         NSLayoutConstraint.activate([
@@ -134,7 +142,7 @@ final class KeyboardViewController: UIInputViewController {
         let horizontal = traitCollection.verticalSizeClass == .compact
         if horizontal != compact || shownGlobe != needsInputModeSwitchKey {
             compact = horizontal
-            height?.constant = compact ? 224 : 287
+            height?.constant = compact ? 224 : 269
             mascot.headHeight = compact ? 17 : 23
             rebuild()
         }
@@ -188,8 +196,10 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func reflectLanguage() {
-        languageStatus.text = "MÈO KEYS  ·  " + (vietnamese ? "TELEX" : "ENGLISH")
-        languageButton?.setTitle(vietnamese ? "VI" : "EN", for: .normal)
+        languageButton.setTitle(vietnamese ? " VI" : " EN", for: .normal)
+        languageButton.accessibilityLabel = vietnamese
+            ? "Tiếng Việt Telex. Chạm để chuyển sang tiếng Anh"
+            : "Tiếng Anh. Chạm để chuyển sang tiếng Việt Telex"
     }
 
     private func configureToolbar() {
@@ -210,11 +220,25 @@ final class KeyboardViewController: UIInputViewController {
             self.reflectMascot()
         }, for: .touchUpInside)
         toolbar.addArrangedSubview(mascotButton)
-        toolbar.addArrangedSubview(languageStatus)
+        toolbar.addArrangedSubview(languageButton)
+        toolbar.addArrangedSubview(UIView())
         mascotButton.widthAnchor.constraint(equalToConstant: 104).isActive = true
         mascotButton.heightAnchor.constraint(equalToConstant: 27).isActive = true
-        languageStatus.textColor = UIColor(red: 0.32, green: 0.21, blue: 0.28, alpha: 1)
-        languageStatus.font = .monospacedSystemFont(ofSize: 10, weight: .semibold)
+        languageButton.titleLabel?.font = .systemFont(ofSize: 12, weight: .semibold)
+        languageButton.setTitleColor(Self.ink, for: .normal)
+        languageButton.tintColor = Self.ink
+        languageButton.setImage(UIImage(systemName: "character.bubble",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 14)), for: .normal)
+        languageButton.fill = UIColor(red: 0.94, green: 0.9, blue: 0.93, alpha: 1)
+        languageButton.capInset = .zero
+        languageButton.widthAnchor.constraint(equalToConstant: 62).isActive = true
+        languageButton.heightAnchor.constraint(equalToConstant: 27).isActive = true
+        languageButton.addAction(UIAction { [weak self] _ in
+            guard let self else { return }
+            self.keyFeedback.impactOccurred(intensity: 0.3)
+            self.vietnamese.toggle()
+            self.reflectLanguage()
+        }, for: .touchUpInside)
         reflectMascot()
     }
 
@@ -229,7 +253,6 @@ final class KeyboardViewController: UIInputViewController {
         shownGlobe = needsInputModeSwitchKey
         letterButtons.removeAll(keepingCapacity: true)
         shiftButton = nil
-        languageButton = nil
         for child in stack.arrangedSubviews {
             stack.removeArrangedSubview(child)
             child.removeFromSuperview()
@@ -244,27 +267,30 @@ final class KeyboardViewController: UIInputViewController {
         }
         let letters = [
             ["q w e r t y u i o p", "a s d f g h j k l", "z x c v b n m"],
-            ["1 2 3 4 5 6 7 8 9 0", "@ # ₫ % & - + ( )", "* \" ' : ; ! ?"],
-            ["[ ] { } < > = / \\ |", "~ ` ^ _ € £ ¥ • …", "© ® ° § “ ” ’"]
+            ["1 2 3 4 5 6 7 8 9 0", "- / : ; ( ) ₫ & @ \"", "' ? ! + = * #"],
+            ["[ ] { } < > \\ | %", "~ ` ^ _ € £ ¥ • …", "© ® ° § “ ” ’"]
         ][layer]
         let modifier = layer == 0
             ? Key(id: "shift", title: capsLock ? "⇪" : "⇧", label: capsLock ? "Khóa chữ hoa" : "Chữ hoa", weight: 1.5, color: shifted ? Self.pink : Self.function)
             : Key(id: "page", title: layer == 1 ? "#+=" : "123", label: "Đổi trang ký hiệu", weight: 1.5, color: Self.function, size: 13)
         let first = addRow(letterKeys(letters[0]))
-        let second = addRow(letterKeys(letters[1]), inset: 9)
+        let middle = letterKeys(letters[1])
+        let halfKey = Key(id: "", title: "", weight: 0.5)
+        let second = addRow(layer == 1 ? middle : [halfKey] + middle + [halfKey])
         let third = addRow([modifier] + letterKeys(letters[2]) + [
-            Key(id: "delete", title: "⌫", label: "Xóa", weight: 1.65, color: Self.function)
+            Key(id: "delete", title: "⌫", label: "Xóa", weight: 1.5, color: Self.function)
         ])
         var bottom = [Key(id: "mode", title: layer == 0 ? "123" : "ABC", label: "Chuyển chữ và số", weight: 1.15, color: Self.function, size: 14)]
         if shownGlobe {
-            bottom.append(Key(id: "globe", title: "◎", label: "Đổi bàn phím hệ thống", weight: 0.85, color: Self.function, size: 19))
+            bottom.append(Key(id: "globe", title: "", label: "Đổi bàn phím hệ thống", weight: 0.85, color: Self.function, size: 19))
         }
+        let newline = enterLabel == "↵"
         bottom += [
-            Key(id: "language", title: vietnamese ? "VI" : "EN", label: "Đổi tiếng Việt hoặc tiếng Anh", weight: 0.9, color: Self.pink, size: 13),
-            Key(id: ",", title: ",", label: "Dấu phẩy", weight: 0.65, size: 17),
-            Key(id: "space", title: "dấu cách", label: "Dấu cách", weight: 2.5, size: 13),
-            Key(id: ".", title: ".", label: "Dấu chấm", weight: 0.65, size: 17),
-            Key(id: "enter", title: enterLabel, label: enterLabel == "↵" ? "Xuống dòng" : enterLabel, weight: 1.65, color: Self.rose, size: 14)
+            Key(id: ",", title: ",", label: "Dấu phẩy", weight: 0.9, size: 17),
+            Key(id: "space", title: "dấu cách", label: "Dấu cách", weight: 3.5, size: 13),
+            Key(id: ".", title: ".", label: "Dấu chấm", weight: 0.9, size: 17),
+            Key(id: "enter", title: enterLabel, label: newline ? "Xuống dòng" : enterLabel,
+                weight: 1.45, color: newline ? Self.function : Self.rose, size: newline ? 21 : 14)
         ]
         let fourth = addRow(bottom)
         NSLayoutConstraint.activate([second, third, fourth].map { $0.heightAnchor.constraint(equalTo: first.heightAnchor) })
@@ -273,50 +299,53 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     @discardableResult
-    private func addRow(_ keys: [Key], inset: CGFloat = 0) -> UIStackView {
+    private func addRow(_ keys: [Key]) -> UIStackView {
         let row = UIStackView()
         row.axis = .horizontal
         row.alignment = .fill
         row.spacing = 0
-        row.isLayoutMarginsRelativeArrangement = true
-        row.layoutMargins = UIEdgeInsets(top: 0, left: inset, bottom: 0, right: inset)
         stack.addArrangedSubview(row)
         var anchor: (NSLayoutDimension, CGFloat)?
         for key in keys {
             let button = KeyButton(frame: .zero)
             button.setTitle(key.title, for: .normal)
-            button.setTitleColor(key.id == "enter" ? .white : Self.ink, for: .normal)
+            button.setTitleColor(key.id == "enter" && enterLabel != "↵" ? .white : Self.ink, for: .normal)
             button.titleLabel?.font = .systemFont(ofSize: key.size, weight: key.size < 18 ? .medium : .regular)
             button.titleLabel?.adjustsFontSizeToFitWidth = true
             button.titleLabel?.minimumScaleFactor = 0.65
             button.accessibilityLabel = key.label ?? key.title
             button.fill = key.color
-            row.addArrangedSubview(button)
             if key.id == "shift" { shiftButton = button }
-            if key.id == "language" { languageButton = button }
             if layer == 0, key.id.count == 1, key.id.first?.isLetter == true {
                 letterButtons.append((button, key.id))
             }
+            let rowItem: UIView = key.id.isEmpty ? UIView() : button
+            row.addArrangedSubview(rowItem)
             if let anchor {
-                button.widthAnchor.constraint(equalTo: anchor.0, multiplier: key.weight / anchor.1).isActive = true
+                rowItem.widthAnchor.constraint(equalTo: anchor.0, multiplier: key.weight / anchor.1).isActive = true
             } else {
-                anchor = (button.widthAnchor, key.weight)
+                anchor = (rowItem.widthAnchor, key.weight)
             }
             if key.id == "globe" {
+                button.setImage(UIImage(systemName: "globe"), for: .normal)
+                button.tintColor = Self.ink
                 button.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
                 button.accessibleAction = { [weak self] in self?.advanceToNextInputMode() }
                 button.addAction(UIAction { [weak self, weak button] _ in
                     if let button { self?.animate(button) }
                 }, for: .touchDown)
             } else if key.id == "delete" {
+                button.touchInset.left = 5
                 button.addTarget(self, action: #selector(beginDelete(_:)), for: .touchDown)
-                button.addTarget(self, action: #selector(stopDelete), for: [.touchCancel, .touchUpInside, .touchUpOutside, .touchDragExit])
+                button.addTarget(self, action: #selector(finishDelete(_:)), for: .touchUpInside)
+                button.addTarget(self, action: #selector(stopDelete), for: [.touchCancel, .touchUpOutside, .touchDragExit])
                 button.accessibleAction = { [weak self, weak button] in
                     guard let self, let button else { return }
-                    self.animate(button)
-                    self.textDocumentProxy.deleteBackward()
+                    self.deleteOnce(button, feedback: true)
                 }
-            } else {
+            } else if !key.id.isEmpty {
+                if key.id == "shift" || key.id == "page" { button.touchInset.right = 5 }
+                if key.id == "enter" { button.touchInset = UIEdgeInsets(top: 3, left: 5, bottom: 0, right: 0) }
                 button.addAction(UIAction { [weak self, weak button] _ in
                     if let button { self?.press(key.id, button: button) }
                 }, for: .touchUpInside)
@@ -325,27 +354,36 @@ final class KeyboardViewController: UIInputViewController {
         return row
     }
 
-    private func animate(_ button: UIButton) {
-        mascot.hit(button.convert(CGPoint(x: button.bounds.midX, y: button.bounds.midY), to: mascot))
+    private func animate(_ button: UIButton, key: String = "") {
+        mascot.hit(button.convert(CGPoint(x: button.bounds.midX, y: button.bounds.midY), to: mascot), key: key)
     }
 
     @objc private func beginDelete(_ button: UIButton) {
         stopDelete()
         deleteButton = button
-        animate(button)
-        textDocumentProxy.deleteBackward()
         let timer = Timer(timeInterval: 0.38, repeats: false) { [weak self] _ in self?.startRepeating() }
         deleteTimer = timer
         RunLoop.main.add(timer, forMode: .common)
     }
 
+    @objc private func finishDelete(_ button: UIButton) {
+        let shouldDelete = deleteButton === button && !deleteRepeated
+        stopDelete()
+        if shouldDelete { deleteOnce(button, feedback: true) }
+    }
+
+    private func deleteOnce(_ button: UIButton, feedback: Bool) {
+        if feedback { keyFeedback.impactOccurred(intensity: 0.3) }
+        animate(button, key: "delete")
+        textDocumentProxy.deleteBackward()
+    }
+
     private func startRepeating() {
         guard let button = deleteButton else { return }
-        animate(button)
-        textDocumentProxy.deleteBackward()
+        deleteRepeated = true
+        deleteOnce(button, feedback: false)
         let timer = Timer(timeInterval: 0.065, repeats: true) { [weak self] _ in
-            guard let self, let button = self.deleteButton else { return }
-            self.animate(button)
+            guard let self, self.deleteButton != nil else { return }
             self.textDocumentProxy.deleteBackward()
         }
         deleteTimer = timer
@@ -356,17 +394,15 @@ final class KeyboardViewController: UIInputViewController {
         deleteTimer?.invalidate()
         deleteTimer = nil
         deleteButton = nil
+        deleteRepeated = false
     }
 
     private func press(_ id: String, button: UIButton) {
-        animate(button)
+        keyFeedback.impactOccurred(intensity: 0.3)
+        animate(button, key: id)
         switch id {
         case "mode": layer = layer == 0 ? 1 : 0
         case "page": layer = layer == 1 ? 2 : 1
-        case "language":
-            vietnamese.toggle()
-            reflectLanguage()
-            return
         case "shift":
             let now = CACurrentMediaTime()
             capsLock = !capsLock && shifted && lastShift >= 0 && now - lastShift < 0.3
