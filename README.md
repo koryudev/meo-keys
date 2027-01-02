@@ -12,9 +12,9 @@ A Vietnamese and English system keyboard with a little cat that reaches out and 
 
 ### Android 8 and up
 
-**[Download the Android 0.2.5 debug APK](https://github.com/koryudev/meo-keys/releases/download/v0.2.5/MeoKeys-android-0.2.5-debug.apk)** · [Release notes](https://github.com/koryudev/meo-keys/releases/tag/v0.2.5)
+**[Download the Android 0.2.6 debug APK](https://github.com/koryudev/meo-keys/releases/download/v0.2.6/MeoKeys-android-0.2.6-debug.apk)** · [Release notes](https://github.com/koryudev/meo-keys/releases/tag/v0.2.6)
 
-This debug preview adds a short, crisp tap, a Mèo Keys click in Ring mode, and a brief highlight when a key is accepted. You can download the APK without signing in.
+This debug preview adds a smiley key beside **123** with 29 emoji and makes portrait keys taller. Tap **ABC** to return to letters. You can download the APK without signing in.
 
 1. Open the APK on your phone. If Android asks, allow installs from the browser or file manager opening it. You can turn that permission off after installing.
 2. Open **Mèo Keys** and tap **1. Bật Mèo Keys** to enable the keyboard in system settings. Review and confirm the Android prompt.
@@ -23,7 +23,7 @@ This debug preview adds a short, crisp tap, a Mèo Keys click in Ring mode, and 
 
 Updates need the same signing certificate as the installed APK. If Android reports a signature mismatch, stop and get the update from the original source.
 
-APK SHA-256: `98a3b3971295b6416046e189832f9755f9cc2d995f6a442068e018b38bc1a29d`
+APK SHA-256: `351fcee6220bafde9e69cb7466833fc2d19aa23dc4d018547914d483944985a3`
 
 ### iOS 16 and up
 

@@ -6,16 +6,16 @@
 
 ### Android 8 trở lên
 
-**[Tải APK debug 0.2.5](https://github.com/koryudev/meo-keys/releases/download/v0.2.5/MeoKeys-android-0.2.5-debug.apk)** · [Ghi chú phiên bản](https://github.com/koryudev/meo-keys/releases/tag/v0.2.5)
+**[Tải APK debug 0.2.6](https://github.com/koryudev/meo-keys/releases/download/v0.2.6/MeoKeys-android-0.2.6-debug.apk)** · [Ghi chú phiên bản](https://github.com/koryudev/meo-keys/releases/tag/v0.2.6)
 
-Bản thử debug có nhịp rung ngắn, tiếng click riêng của Mèo Keys ở chế độ Chuông và màu nhấn hiện trong chốc lát khi phím đã nhận. Bạn có thể tải APK mà không cần đăng nhập.
+Bản thử debug có nút mặt cười cạnh **123** với 29 emoji và hàng phím cao hơn khi cầm dọc. Chạm **ABC** để quay về bàn phím chữ. Bạn có thể tải APK mà không cần đăng nhập.
 
 1. Mở APK trên điện thoại. Nếu Android hỏi, cho phép **Cài ứng dụng không rõ nguồn gốc** cho trình duyệt hoặc trình quản lý tệp đang mở APK. Có thể tắt lại quyền đó sau khi cài xong.
 2. Mở **Mèo Keys** → **1. Bật Mèo Keys**, bật bàn phím trong Cài đặt và xác nhận thông báo hệ thống.
 3. Quay lại ứng dụng → **2. Chọn Mèo Keys** → **Mèo Keys**. Mở ô **Gõ thử**, chọn **VI** rồi nhập `Chaof banj`, kết quả là **Chào bạn**. Bạn cũng có thể đổi bàn phím qua nút bàn phím của Android nếu máy hiển thị nút đó.
 4. Để cập nhật tại chỗ, cài APK mới ký bằng cùng chứng thư. Nếu Android báo chữ ký không khớp, dừng cài và dùng bản cập nhật từ đúng nguồn. Để tắt, chọn bàn phím khác rồi tắt **Mèo Keys** ở danh sách bàn phím. Để gỡ, vào **Cài đặt → Ứng dụng → Mèo Keys → Gỡ cài đặt**.
 
-SHA‑256 của APK 0.2.5 là `98a3b3971295b6416046e189832f9755f9cc2d995f6a442068e018b38bc1a29d`.
+SHA‑256 của APK 0.2.6 là `351fcee6220bafde9e69cb7466833fc2d19aa23dc4d018547914d483944985a3`.
 
 ### iOS 16 trở lên
 
