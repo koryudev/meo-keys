@@ -1,0 +1,74 @@
+name: iOS preview verification
+
+on:
+  push:
+    branches: [release/ios-preview-0.2.6]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 18
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show SDKs and run Telex cases
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+          swiftc ios/Keyboard/Telex.swift tests/TelexCheck.swift -o "$RUNNER_TEMP/meokeys-telex"
+          "$RUNNER_TEMP/meokeys-telex" tests/telex.tsv
+          "$RUNNER_TEMP/meokeys-telex" tests/telex-context.tsv context
+      - name: Build for iPhone Simulator and iOS devices
+        shell: bash
+        run: |
+          for build_target in simulator device; do
+            if [[ "$build_target" == simulator ]]; then
+              destination='generic/platform=iOS Simulator'
+              products='Debug-iphonesimulator'
+            else
+              destination='generic/platform=iOS'
+              products='Debug-iphoneos'
+            fi
+            xcodebuild -project ios/MeoKeys.xcodeproj -scheme MeoKeys -configuration Debug \
+              -destination "$destination" -derivedDataPath "$RUNNER_TEMP/$build_target" \
+              CODE_SIGNING_ALLOWED=NO -quiet build
+            app="$RUNNER_TEMP/$build_target/Build/Products/$products/MeoKeys.app"
+            extension="$app/PlugIns/MeoKeysKeyboard.appex"
+            test -x "$app/MeoKeys"
+            test -x "$extension/MeoKeysKeyboard"
+            test "$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionAttributes:RequestsOpenAccess' "$extension/Info.plist")" = false
+            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$extension/Info.plist")" = 0.2.6
+            if [[ "$build_target" == simulator ]]; then
+              codesign --force --sign - "$extension"
+              codesign --force --sign - "$app"
+            fi
+            mkdir -p "$RUNNER_TEMP/meokeys-preview"
+            ditto -c -k --keepParent "$app" "$RUNNER_TEMP/meokeys-preview/MeoKeys-iOS-0.2.6-$build_target.zip"
+          done
+      - name: Upload build products
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MeoKeys-iOS-0.2.6-preview
+          path: ${{ runner.temp }}/meokeys-preview/
+          if-no-files-found: warn
+      - name: Launch the host on an iPhone Simulator
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          simulator_id=$(xcrun simctl list devices available -j | python3 -c 'import json, sys; devs=json.load(sys.stdin)["devices"]; print(next(device["udid"] for runtime in sorted(devs,reverse=True) for device in devs[runtime] if device["name"].startswith("iPhone")))')
+          xcrun simctl boot "$simulator_id"
+          xcrun simctl bootstatus "$simulator_id" -b
+          xcrun simctl install "$simulator_id" "$RUNNER_TEMP/simulator/Build/Products/Debug-iphonesimulator/MeoKeys.app"
+          xcrun simctl launch "$simulator_id" dev.koryu.meokeys
+          sleep 2
+          xcrun simctl io "$simulator_id" screenshot "$RUNNER_TEMP/meokeys-preview/MeoKeys-iOS-0.2.6-simulator.png"
+      - name: Upload the Simulator screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: MeoKeys-iOS-0.2.6-screenshot
+          path: ${{ runner.temp }}/meokeys-preview/MeoKeys-iOS-0.2.6-simulator.png
