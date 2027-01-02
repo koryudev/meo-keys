@@ -12,9 +12,9 @@ A Vietnamese and English system keyboard with a little cat that reaches out and 
 
 ### Android 8 and up
 
-**[Download the Android 0.2.4 debug APK](https://github.com/koryudev/meo-keys/releases/download/v0.2.4/MeoKeys-android-0.2.4-debug.apk)** · [Release notes](https://github.com/koryudev/meo-keys/releases/tag/v0.2.4)
+**[Download the Android 0.2.5 debug APK](https://github.com/koryudev/meo-keys/releases/download/v0.2.5/MeoKeys-android-0.2.5-debug.apk)** · [Release notes](https://github.com/koryudev/meo-keys/releases/tag/v0.2.5)
 
-This debug preview adds a more compact layout, gentler key feedback, and a microphone shortcut. You can download the APK without signing in.
+This debug preview adds a short, crisp tap, a Mèo Keys click in Ring mode, and a brief highlight when a key is accepted. You can download the APK without signing in.
 
 1. Open the APK on your phone. If Android asks, allow installs from the browser or file manager opening it. You can turn that permission off after installing.
 2. Open **Mèo Keys** and tap **1. Bật Mèo Keys** to enable the keyboard in system settings. Review and confirm the Android prompt.
@@ -23,7 +23,7 @@ This debug preview adds a more compact layout, gentler key feedback, and a micro
 
 Updates need the same signing certificate as the installed APK. If Android reports a signature mismatch, stop and get the update from the original source.
 
-APK SHA-256: `2934d832a98086f57ef5c4924744a3df8438a6376913c42cba259cf1f17cb97f`
+APK SHA-256: `98a3b3971295b6416046e189832f9755f9cc2d995f6a442068e018b38bc1a29d`
 
 ### iOS 16 and up
 
@@ -32,6 +32,7 @@ APK SHA-256: `2934d832a98086f57ef5c4924744a3df8438a6376913c42cba259cf1f17cb97f`
 ## Typing with Telex
 
 - On Android, tap the **VI/EN** button next to the mascot name to switch between Vietnamese Telex and English.
+- Android follows the system touch vibration setting and plays a short Mèo Keys click in Ring mode. Holding Delete gives one pulse and one click at the start of the repeat.
 - Tap the toolbar microphone to open an enabled voice keyboard, such as Google Voice Typing. That keyboard handles audio according to its own settings. Use Android’s keyboard switcher to return to Mèo Keys if needed.
 - Try `Tieengs Vieetj` → **Tiếng Việt**, `dduwowngf` → **đường**, or `nguoiwf` → **người**.
 - Use `s f r x j` for tones and `z` to clear marks in the current word. Repeat a modifier to type it literally, as in `ass` → **as**.

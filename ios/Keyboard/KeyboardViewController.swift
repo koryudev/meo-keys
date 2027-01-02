@@ -50,6 +50,10 @@ private final class KeyButton: UIButton {
     }
 }
 
+private final class KeyboardInputView: UIInputView, UIInputViewAudioFeedback {
+    var enableInputClicksWhenVisible: Bool { true }
+}
+
 final class KeyboardViewController: UIInputViewController {
     private struct Key {
         let id: String
@@ -70,7 +74,7 @@ final class KeyboardViewController: UIInputViewController {
     private let mascot = CatOverlay(frame: .zero)
     private let toolbar = UIStackView()
     private let languageButton = KeyButton(frame: .zero)
-    private let keyFeedback = UIImpactFeedbackGenerator(style: .soft)
+    private let keyFeedback = UIImpactFeedbackGenerator(style: .light)
     private let mascotButton = KeyButton(frame: .zero)
     private var letterButtons: [(button: KeyButton, value: String)] = []
     private weak var shiftButton: KeyButton?
@@ -88,6 +92,10 @@ final class KeyboardViewController: UIInputViewController {
     private var deleteRepeated = false
     private var enterLabel = "↵"
     private var inputType = UIKeyboardType.default
+
+    override func loadView() {
+        inputView = KeyboardInputView(frame: .zero, inputViewStyle: .keyboard)
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -235,7 +243,7 @@ final class KeyboardViewController: UIInputViewController {
         languageButton.heightAnchor.constraint(equalToConstant: 27).isActive = true
         languageButton.addAction(UIAction { [weak self] _ in
             guard let self else { return }
-            self.keyFeedback.impactOccurred(intensity: 0.3)
+            self.playKeyFeedback()
             self.vietnamese.toggle()
             self.reflectLanguage()
         }, for: .touchUpInside)
@@ -341,7 +349,7 @@ final class KeyboardViewController: UIInputViewController {
                 button.addTarget(self, action: #selector(stopDelete), for: [.touchCancel, .touchUpOutside, .touchDragExit])
                 button.accessibleAction = { [weak self, weak button] in
                     guard let self, let button else { return }
-                    self.deleteOnce(button, feedback: true)
+                    self.deleteOnce(button)
                 }
             } else if !key.id.isEmpty {
                 if key.id == "shift" || key.id == "page" { button.touchInset.right = 5 }
@@ -369,11 +377,11 @@ final class KeyboardViewController: UIInputViewController {
     @objc private func finishDelete(_ button: UIButton) {
         let shouldDelete = deleteButton === button && !deleteRepeated
         stopDelete()
-        if shouldDelete { deleteOnce(button, feedback: true) }
+        if shouldDelete { deleteOnce(button) }
     }
 
-    private func deleteOnce(_ button: UIButton, feedback: Bool) {
-        if feedback { keyFeedback.impactOccurred(intensity: 0.3) }
+    private func deleteOnce(_ button: UIButton) {
+        playKeyFeedback()
         animate(button, key: "delete")
         textDocumentProxy.deleteBackward()
     }
@@ -381,7 +389,7 @@ final class KeyboardViewController: UIInputViewController {
     private func startRepeating() {
         guard let button = deleteButton else { return }
         deleteRepeated = true
-        deleteOnce(button, feedback: false)
+        deleteOnce(button)
         let timer = Timer(timeInterval: 0.065, repeats: true) { [weak self] _ in
             guard let self, self.deleteButton != nil else { return }
             self.textDocumentProxy.deleteBackward()
@@ -397,8 +405,13 @@ final class KeyboardViewController: UIInputViewController {
         deleteRepeated = false
     }
 
-    private func press(_ id: String, button: UIButton) {
+    private func playKeyFeedback() {
+        UIDevice.current.playInputClick()
         keyFeedback.impactOccurred(intensity: 0.3)
+    }
+
+    private func press(_ id: String, button: UIButton) {
+        playKeyFeedback()
         animate(button, key: id)
         switch id {
         case "mode": layer = layer == 0 ? 1 : 0

@@ -16,6 +16,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.media.AudioAttributes;
+import android.media.AudioManager;
+import android.media.SoundPool;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -52,6 +54,10 @@ final class KeyboardView extends FrameLayout {
     private final MascotOverlay mascotOverlay;
     private final Rect keyBounds = new Rect();
     private final Vibrator vibrator;
+    private final AudioManager audio;
+    private SoundPool keySounds;
+    private int keySound;
+    private boolean keySoundReady;
     private final VibrationEffect keyPulse;
     private final SharedPreferences preferences;
     private Mascot mascot;
@@ -59,7 +65,7 @@ final class KeyboardView extends FrameLayout {
     private KeyView shiftButton;
     private TextView languageButton;
     private TextView mascotButton;
-    private TextView repeatingKey;
+    private KeyView repeatingKey;
     private boolean deleteRepeated;
     private boolean vietnamese = true;
     private boolean voiceAllowed;
@@ -106,7 +112,7 @@ final class KeyboardView extends FrameLayout {
                 listener.key(DELETE, false);
             } else {
                 deleteRepeated = true;
-                press(repeatingKey, DELETE);
+                acceptKey(repeatingKey, DELETE);
             }
             handler.postDelayed(this, 65);
         }
@@ -116,7 +122,8 @@ final class KeyboardView extends FrameLayout {
         super(context);
         this.listener = listener;
         vibrator = context.getSystemService(Vibrator.class);
-        keyPulse = vibrator != null && vibrator.hasAmplitudeControl() ? VibrationEffect.createOneShot(10, 40) : null;
+        audio = context.getSystemService(AudioManager.class);
+        keyPulse = vibrator != null && vibrator.hasAmplitudeControl() ? VibrationEffect.createOneShot(12, 108) : null;
         preferences = context.getSharedPreferences("appearance", Context.MODE_PRIVATE);
         mascot = Mascot.fromPreference(preferences.getString("mascot", ""));
         setBackground(round(Color.rgb(224, 225, 232), 15));
@@ -169,8 +176,28 @@ final class KeyboardView extends FrameLayout {
         mascotOverlay.clear();
     }
 
+    @Override protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        keySounds = new SoundPool.Builder()
+                .setMaxStreams(2)
+                .setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build())
+                .build();
+        keySounds.setOnLoadCompleteListener((pool, sample, status) -> {
+            if (pool == keySounds && sample == keySound) keySoundReady = status == 0;
+        });
+        keySound = keySounds.load(getContext(), R.raw.meokeys_key_click, 1);
+    }
+
     @Override protected void onDetachedFromWindow() {
         suspend();
+        if (keySounds != null) {
+            keySounds.release();
+            keySounds = null;
+            keySoundReady = false;
+        }
         super.onDetachedFromWindow();
     }
 
@@ -194,6 +221,7 @@ final class KeyboardView extends FrameLayout {
         private final int topGuard;
         private final int rightGuard;
         private final boolean guarded;
+        private final Runnable clearAccepted = () -> setActivated(false);
 
         KeyView(Context context, String id) {
             super(context);
@@ -205,6 +233,18 @@ final class KeyboardView extends FrameLayout {
         }
 
         @Override public CharSequence getAccessibilityClassName() { return Button.class.getName(); }
+
+        void showAccepted() {
+            removeCallbacks(clearAccepted);
+            setActivated(true);
+            postDelayed(clearAccepted, 80);
+        }
+
+        @Override protected void onDetachedFromWindow() {
+            removeCallbacks(clearAccepted);
+            setActivated(false);
+            super.onDetachedFromWindow();
+        }
 
         @Override public boolean onTouchEvent(MotionEvent event) {
             switch (event.getActionMasked()) {
@@ -276,11 +316,27 @@ final class KeyboardView extends FrameLayout {
         view.setContentDescription(accessibility);
         view.setFocusable(true);
         view.setElevation(dp(1));
-        view.setOnClickListener(button -> {
-            keyHaptic(button);
-            press(view, id);
-        });
+        view.setSoundEffectsEnabled(false);
+        view.setOnClickListener(button -> acceptKey(view, id));
         return view;
+    }
+
+    private void acceptKey(KeyView view, String id) {
+        view.showAccepted();
+        keyHaptic(view);
+        playKeySound(id);
+        press(view, id);
+    }
+
+    private void playKeySound(String key) {
+        if (!keySoundReady || audio == null || audio.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) return;
+        float rate = switch (key) {
+            case SPACE -> 1f;
+            case DELETE -> 1.22f;
+            case ENTER -> .95f;
+            default -> 1.14f;
+        };
+        keySounds.play(keySound, .92f, .92f, 1, 0, rate);
     }
 
     @SuppressWarnings("deprecation") // The AudioAttributes overload is needed before API 33.
@@ -308,6 +364,7 @@ final class KeyboardView extends FrameLayout {
     private void setKeyBackground(View view, int color, int insetLeft, int insetY, int insetRight) {
         StateListDrawable background = new StateListDrawable();
         background.addState(new int[]{android.R.attr.state_pressed}, round(0xFFF5A8C3, 8));
+        background.addState(new int[]{android.R.attr.state_activated}, round(0xFFF5A8C3, 8));
         background.addState(new int[]{android.R.attr.state_focused}, round(0xFFF5C1D5, 8));
         background.addState(new int[]{}, round(color, 8));
         view.setBackground(new InsetDrawable(background, insetLeft, insetY, insetRight, insetY));
